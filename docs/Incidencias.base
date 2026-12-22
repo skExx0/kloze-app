@@ -1,0 +1,25 @@
+filters:
+  and:
+    - file.inFolder("Incidencias")
+    - file.ext == "md"
+views:
+  - type: table
+    name: Abiertas
+    filters:
+      and:
+        - estado != "cerrada"
+    order:
+      - file.name
+      - prioridad
+      - hito
+      - estado
+    sort:
+      - property: hito
+        direction: ASC
+  - type: table
+    name: Todas
+    order:
+      - file.name
+      - prioridad
+      - hito
+      - estado

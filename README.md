@@ -18,6 +18,10 @@ npm run android
 
 La primera compilación tarda varios minutos. Después basta con `npm start` mientras no cambien las dependencias nativas ni `app.json`.
 
+## Documentación
+
+La carpeta `docs/` es un vault de Obsidian: ábrela como vault y empieza por `Inicio`.
+
 ## Licencia
 
 AGPL-3.0

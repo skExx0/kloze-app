@@ -1,0 +1,233 @@
+create extension if not exists pgcrypto with schema extensions;
+create extension if not exists pg_cron;
+
+create schema if not exists private;
+grant usage on schema private to authenticated;
+
+create function private.generate_invite_code() returns text
+language sql volatile set search_path = ''
+as $$
+  select string_agg(
+    substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + get_byte(random.bytes, i) % 31, 1), ''
+  )
+  from (select extensions.gen_random_bytes(8) as bytes) as random, generate_series(0, 7) as i;
+$$;
+
+create table public.groups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 40),
+  invite_code text not null unique default private.generate_invite_code(),
+  plan_tier text not null default 'free',
+  created_by uuid references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table public.group_members (
+  group_id uuid not null references public.groups on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  display_name text not null check (char_length(btrim(display_name)) between 1 and 30),
+  role text not null default 'member' check (role in ('owner', 'member')),
+  joined_at timestamptz not null default now(),
+  primary key (group_id, user_id)
+);
+create index group_members_user_id_idx on public.group_members (user_id);
+
+create table public.last_locations (
+  user_id uuid primary key references auth.users on delete cascade,
+  lat double precision check (lat between -90 and 90),
+  lng double precision check (lng between -180 and 180),
+  battery smallint check (battery between 0 and 100),
+  is_charging boolean not null default false,
+  tracking_mode text not null default 'balanced' check (tracking_mode in ('eco', 'balanced', 'realtime')),
+  is_paused boolean not null default false,
+  updated_at timestamptz not null default now(),
+  constraint paused_has_no_coordinates check (
+    (is_paused and lat is null and lng is null)
+    or (not is_paused and lat is not null and lng is not null)
+  )
+);
+
+create table public.safe_zones (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups on delete cascade,
+  name text not null check (char_length(btrim(name)) between 1 and 40),
+  lat double precision not null check (lat between -90 and 90),
+  lng double precision not null check (lng between -180 and 180),
+  radius_meters integer not null check (radius_meters between 100 and 5000)
+);
+create index safe_zones_group_id_idx on public.safe_zones (group_id);
+
+create table public.location_history (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  event_type text not null default 'point' check (event_type in ('point', 'enter_zone', 'exit_zone')),
+  zone_id uuid references public.safe_zones on delete set null,
+  lat double precision not null check (lat between -90 and 90),
+  lng double precision not null check (lng between -180 and 180),
+  recorded_at timestamptz not null default now()
+);
+create index location_history_user_recorded_idx on public.location_history (user_id, recorded_at desc);
+
+create function private.touch_updated_at() returns trigger
+language plpgsql set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+create trigger last_locations_touch_updated_at
+before insert or update on public.last_locations
+for each row execute function private.touch_updated_at();
+
+create function private.is_member(target_group uuid) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.group_members
+    where group_id = target_group and user_id = (select auth.uid())
+  );
+$$;
+
+create function private.is_owner(target_group uuid) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.group_members
+    where group_id = target_group and user_id = (select auth.uid()) and role = 'owner'
+  );
+$$;
+
+create function private.shares_group(target_user uuid) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.group_members me
+    join public.group_members other using (group_id)
+    where me.user_id = (select auth.uid()) and other.user_id = target_user
+  );
+$$;
+
+create function private.can_see_history(target_user uuid, recorded timestamptz) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.group_members me
+    join public.group_members other using (group_id)
+    where me.user_id = (select auth.uid())
+      and other.user_id = target_user
+      and recorded >= greatest(me.joined_at, other.joined_at)
+  );
+$$;
+
+create function public.create_group(group_name text, member_name text) returns public.groups
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  created public.groups;
+begin
+  insert into public.groups (name, created_by)
+  values (btrim(group_name), auth.uid())
+  returning * into created;
+
+  insert into public.group_members (group_id, user_id, display_name, role)
+  values (created.id, auth.uid(), btrim(member_name), 'owner');
+
+  return created;
+end;
+$$;
+
+create function public.join_group(code text, member_name text) returns public.groups
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  target public.groups;
+begin
+  select * into target from public.groups where invite_code = upper(btrim(code));
+  if not found then
+    raise exception 'invalid_invite_code';
+  end if;
+
+  insert into public.group_members (group_id, user_id, display_name)
+  values (target.id, auth.uid(), btrim(member_name))
+  on conflict do nothing;
+
+  return target;
+end;
+$$;
+
+revoke execute on all functions in schema private from public, anon;
+grant execute on function
+  private.is_member(uuid),
+  private.is_owner(uuid),
+  private.shares_group(uuid),
+  private.can_see_history(uuid, timestamptz)
+to authenticated;
+
+revoke execute on function public.create_group(text, text), public.join_group(text, text) from public, anon;
+grant execute on function public.create_group(text, text), public.join_group(text, text) to authenticated;
+
+alter table public.groups enable row level security;
+alter table public.group_members enable row level security;
+alter table public.last_locations enable row level security;
+alter table public.safe_zones enable row level security;
+alter table public.location_history enable row level security;
+
+revoke all on public.groups, public.group_members, public.last_locations, public.safe_zones, public.location_history
+from anon, authenticated;
+
+grant select, delete, update (name) on public.groups to authenticated;
+grant select, delete, update (display_name) on public.group_members to authenticated;
+grant select, insert, update, delete on public.last_locations to authenticated;
+grant select, insert, update, delete on public.safe_zones to authenticated;
+grant select, insert, delete on public.location_history to authenticated;
+
+create policy "members read group" on public.groups
+for select to authenticated using (private.is_member(id));
+create policy "owner renames group" on public.groups
+for update to authenticated using (private.is_owner(id)) with check (private.is_owner(id));
+create policy "owner deletes group" on public.groups
+for delete to authenticated using (private.is_owner(id));
+
+create policy "members read members" on public.group_members
+for select to authenticated using (private.is_member(group_id));
+create policy "member renames self" on public.group_members
+for update to authenticated
+using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "member leaves or owner removes" on public.group_members
+for delete to authenticated
+using (role <> 'owner' and (user_id = (select auth.uid()) or private.is_owner(group_id)));
+
+create policy "circle reads location" on public.last_locations
+for select to authenticated
+using (user_id = (select auth.uid()) or private.shares_group(user_id));
+create policy "user inserts own location" on public.last_locations
+for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "user updates own location" on public.last_locations
+for update to authenticated
+using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "user deletes own location" on public.last_locations
+for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "members manage zones" on public.safe_zones
+for all to authenticated
+using (private.is_member(group_id)) with check (private.is_member(group_id));
+
+create policy "circle reads history" on public.location_history
+for select to authenticated
+using (user_id = (select auth.uid()) or private.can_see_history(user_id, recorded_at));
+create policy "user inserts own history" on public.location_history
+for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "user deletes own history" on public.location_history
+for delete to authenticated using (user_id = (select auth.uid()));
+
+alter publication supabase_realtime add table public.last_locations;
+
+select cron.schedule(
+  'purge-location-history',
+  '17 3 * * *',
+  $$delete from public.location_history where recorded_at < now() - interval '30 days'$$
+);
