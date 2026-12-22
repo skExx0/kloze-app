@@ -11,6 +11,8 @@ tags:
 
 El servidor de correo incluido en Supabase solo envía a miembros del equipo y con un límite muy bajo por hora. Con la confirmación por correo activada, los usuarios de la beta no podrían registrarse.
 
+Comprobado el 22-12-2026: la confirmación por correo sigue **activada**.
+
 Opciones:
 
 1. Desactivar la confirmación por correo en Supabase (Authentication). Sin coste, pero permite registrarse con correos ajenos y no hay recuperación de contraseña por correo.

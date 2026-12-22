@@ -5,13 +5,18 @@ import { useTheme } from '../theme/ThemeProvider';
 interface Props {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
 }
 
 export function Button({ label, onPress, variant = 'primary', disabled }: Props) {
   const { theme } = useTheme();
   const primary = variant === 'primary';
+  const labelColor = {
+    primary: theme.colors.onAccent,
+    secondary: theme.colors.text,
+    danger: theme.colors.danger,
+  }[variant];
 
   return (
     <Pressable
@@ -24,9 +29,7 @@ export function Button({ label, onPress, variant = 'primary', disabled }: Props)
         disabled && styles.disabled,
       ]}
     >
-      <Text style={[styles.label, { color: primary ? theme.colors.onAccent : theme.colors.text }]}>
-        {label}
-      </Text>
+      <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
     </Pressable>
   );
 }

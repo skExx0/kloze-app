@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { Animated, PanResponder, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Keyboard, PanResponder, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -18,12 +18,25 @@ export function BottomPanel({ title, height, children }: Props) {
   const translateY = useRef(new Animated.Value(half)).current;
   const position = useRef(half);
   const [hidden, setHidden] = useState(half);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const snapTo = (value: number) => {
     position.current = value;
     setHidden(value);
     Animated.spring(translateY, { toValue: value, useNativeDriver: true, bounciness: 0 }).start();
   };
+
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', ({ endCoordinates }) => {
+      setKeyboardHeight(endCoordinates.height);
+      snapTo(0);
+    });
+    const hiddenListener = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      shown.remove();
+      hiddenListener.remove();
+    };
+  }, []);
 
   const clamp = (value: number) => Math.min(Math.max(value, 0), collapsed);
 
@@ -52,7 +65,10 @@ export function BottomPanel({ title, height, children }: Props) {
         <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
         <Text style={[styles.title, { color: theme.colors.text }]}>{title}</Text>
       </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: hidden + 20 }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: hidden + keyboardHeight + 20 }]}
+      >
         {children}
       </ScrollView>
     </Animated.View>

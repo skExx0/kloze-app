@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
+      "allowBackup": false,
       "package": "io.github.skexx0.kloze",
       "permissions": ["android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"],
       "blockedPermissions": [

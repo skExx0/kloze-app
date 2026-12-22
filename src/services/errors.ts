@@ -1,0 +1,21 @@
+const MESSAGES: Record<string, string> = {
+  invalid_credentials: 'Correo o contraseña incorrectos.',
+  email_not_confirmed: 'Confirma tu correo antes de entrar.',
+  user_already_exists: 'Ya existe una cuenta con ese correo.',
+  email_address_invalid: 'Ese correo no es válido.',
+  validation_failed: 'Revisa el correo y la contraseña.',
+  weak_password: 'La contraseña es demasiado débil.',
+  over_email_send_rate_limit: 'Se han enviado demasiados correos. Prueba más tarde.',
+  over_request_rate_limit: 'Demasiados intentos. Espera unos minutos.',
+  invalid_invite_code: 'No existe ningún círculo con ese código.',
+  location_unavailable: 'No se pudo obtener tu ubicación. Comprueba que el GPS está activado.',
+};
+
+export function errorMessage(error: unknown) {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string };
+  return (
+    MESSAGES[code ?? ''] ??
+    MESSAGES[message ?? ''] ??
+    'Algo ha fallado. Comprueba tu conexión e inténtalo de nuevo.'
+  );
+}

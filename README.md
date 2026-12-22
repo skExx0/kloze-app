@@ -13,6 +13,12 @@ npm install
 ```
 
 ```bash
+cp .env.example .env
+```
+
+Rellena `.env` con la URL y la clave `publishable` de tu proyecto de Supabase, creado con `supabase/schema.sql`.
+
+```bash
 npm run android
 ```
 

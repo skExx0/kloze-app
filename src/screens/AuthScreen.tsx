@@ -1,0 +1,89 @@
+import { useState } from 'react';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button } from '../components/Button';
+import { Field } from '../components/Field';
+import { useAction } from '../hooks/useAction';
+import { signIn, signUp } from '../services/auth';
+import { useTheme } from '../theme/ThemeProvider';
+
+const MIN_PASSWORD_LENGTH = 8;
+
+export function AuthScreen() {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { busy, run } = useAction();
+  const [registering, setRegistering] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const submit = () =>
+    run(async () => {
+      if (!registering) return signIn(email, password);
+      const { needsConfirmation } = await signUp(email, password);
+      if (needsConfirmation) {
+        Alert.alert('Revisa tu correo', 'Confirma tu cuenta con el enlace y después entra.');
+        setRegistering(false);
+      }
+    });
+
+  const valid =
+    email.includes('@') && password.length >= (registering ? MIN_PASSWORD_LENGTH : 1);
+
+  return (
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[styles.root, { backgroundColor: theme.colors.panel }]}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
+        ]}
+      >
+        <Text style={[styles.title, { color: theme.colors.text }]}>Kloze</Text>
+        <Text style={[styles.text, { color: theme.colors.textMuted }]}>
+          Tu ubicación, solo con tu círculo.
+        </Text>
+        <Field
+          placeholder="Correo"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+        />
+        <Field
+          placeholder={
+            registering ? `Contraseña (mínimo ${MIN_PASSWORD_LENGTH} caracteres)` : 'Contraseña'
+          }
+          value={password}
+          onChangeText={setPassword}
+          autoCapitalize="none"
+          autoComplete={registering ? 'new-password' : 'current-password'}
+          secureTextEntry
+        />
+        <Button
+          label={registering ? 'Crear cuenta' : 'Entrar'}
+          disabled={busy || !valid}
+          onPress={submit}
+        />
+        <Button
+          label={registering ? 'Ya tengo cuenta' : 'Crear una cuenta'}
+          variant="secondary"
+          disabled={busy}
+          onPress={() => setRegistering(!registering)}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, gap: 14 },
+  title: { fontSize: 34, fontWeight: '700' },
+  text: { fontSize: 15, marginBottom: 10 },
+});

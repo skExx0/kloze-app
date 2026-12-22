@@ -1,10 +1,18 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../components/Button';
+import { useAction } from '../hooks/useAction';
+import { signOut } from '../services/auth';
 import { useTheme } from '../theme/ThemeProvider';
 
-export function SettingsPanel({ onOpenPermissions }: { onOpenPermissions: () => void }) {
+interface Props {
+  userId: string;
+  onOpenPermissions: () => void;
+}
+
+export function SettingsPanel({ userId, onOpenPermissions }: Props) {
   const { theme, setTheme } = useTheme();
+  const { busy, run } = useAction();
 
   return (
     <>
@@ -22,6 +30,16 @@ export function SettingsPanel({ onOpenPermissions }: { onOpenPermissions: () => 
       </View>
       <Text style={[styles.heading, { color: theme.colors.textMuted }]}>Privacidad</Text>
       <Button label="Permisos de ubicación y batería" variant="secondary" onPress={onOpenPermissions} />
+      <Text style={[styles.heading, { color: theme.colors.textMuted }]}>Cuenta</Text>
+      <Text style={{ color: theme.colors.textMuted }}>
+        Al cerrar sesión se borra tu última ubicación.
+      </Text>
+      <Button
+        label="Cerrar sesión"
+        variant="danger"
+        disabled={busy}
+        onPress={() => run(() => signOut(userId))}
+      />
     </>
   );
 }

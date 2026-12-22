@@ -12,6 +12,7 @@ export interface Theme {
     accent: string;
     onAccent: string;
     success: string;
+    danger: string;
   };
 }
 
@@ -28,6 +29,7 @@ export const themes: Record<ThemeName, Theme> = {
       accent: '#7c8cff',
       onAccent: '#0b0d14',
       success: '#4cc38a',
+      danger: '#ff7b7b',
     },
   },
   light: {
@@ -42,6 +44,7 @@ export const themes: Record<ThemeName, Theme> = {
       accent: '#3d4ed8',
       onAccent: '#ffffff',
       success: '#18794e',
+      danger: '#c62a2f',
     },
   },
 };

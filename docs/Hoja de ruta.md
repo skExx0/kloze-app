@@ -18,11 +18,12 @@ tags:
 ## Hito 2: cuentas y círculos
 
 - [x] Proyecto de Supabase y [[Base de datos|esquema]] con RLS
-- [ ] Registro e inicio de sesión (ver [[Correos de registro limitados]])
-- [ ] Crear un círculo y unirse por código
-- [ ] Marcadores con estado y batería
-- [ ] Realtime solo con `Mapa` en primer plano
-- [ ] Pausar ubicación (modo fantasma)
+- [x] Registro e inicio de sesión (ver [[Correos de registro limitados]])
+- [x] Crear un círculo y unirse por código
+- [x] Marcadores con estado y batería
+- [x] Realtime solo con `Mapa` en primer plano
+- [x] Pausar ubicación (modo fantasma)
+- [ ] [[Probar el Hito 2 con dos teléfonos]]
 
 ## Hito 3: rastreo
 

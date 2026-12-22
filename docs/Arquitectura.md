@@ -17,9 +17,10 @@ tags:
 
 | Ruta | Contenido |
 | --- | --- |
-| `App.tsx` | Mapa, pestañas y paneles |
-| `src/screens/` | Contenido de cada pestaña y pantalla de permisos |
-| `src/components/` | Mapa, panel arrastrable, barra de pestañas, botón |
+| `App.tsx` | Sesión: muestra el acceso o la pantalla principal |
+| `src/screens/` | Acceso, pantalla principal, paneles y permisos |
+| `src/hooks/` | Círculos, ubicaciones en vivo y envío de la propia |
+| `src/components/` | Mapa, marcadores, panel arrastrable, formularios |
 | `src/services/` | Permisos, ubicación y todo el acceso a Supabase |
 | `src/theme/` | Temas Oscuro y Claro |
 | `supabase/schema.sql` | [[Base de datos]] |
@@ -30,6 +31,13 @@ tags:
 - Nunca usar `tile.openstreetmap.org`.
 - Paneles con opacidad alta fija, sin desenfoque en tiempo real.
 - El canal `group:{id}` solo está abierto con `Mapa` en primer plano.
+
+## Envío de la ubicación
+
+- En el Hito 2 solo se envía con la app abierta y dentro de un círculo.
+- Todas las escrituras pasan por una cola: al pausar, los envíos pendientes se descartan y la pausa se guarda la última.
+- Si no se sabe si la ubicación está en pausa (sin conexión al abrir), no se envía nada.
+- Cerrar sesión borra la última ubicación.
 
 ## Perfiles de rastreo
 

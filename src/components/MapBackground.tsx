@@ -1,5 +1,5 @@
 import { Camera, Map, NativeUserLocation, type CameraRef } from '@maplibre/maplibre-react-native';
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
@@ -8,9 +8,10 @@ interface Props {
   cameraRef: RefObject<CameraRef | null>;
   showUserLocation: boolean;
   ornamentBottom: number;
+  children?: ReactNode;
 }
 
-export function MapBackground({ cameraRef, showUserLocation, ornamentBottom }: Props) {
+export function MapBackground({ cameraRef, showUserLocation, ornamentBottom, children }: Props) {
   const { theme } = useTheme();
 
   return (
@@ -22,6 +23,7 @@ export function MapBackground({ cameraRef, showUserLocation, ornamentBottom }: P
     >
       <Camera ref={cameraRef} initialViewState={{ center: [-3.7038, 40.4168], zoom: 5 }} />
       {showUserLocation && <NativeUserLocation />}
+      {children}
     </Map>
   );
 }
