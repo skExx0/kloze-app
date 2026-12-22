@@ -19,8 +19,8 @@ function Root() {
   useEffect(() => setAutoRefresh(appActive), [appActive]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.card }}>
-      <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
       {userId === null && <AuthScreen />}
       {userId && <HomeScreen key={userId} userId={userId} />}
     </View>

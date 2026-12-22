@@ -1,13 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { CameraRef } from '@maplibre/maplibre-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomPanel } from '../components/BottomPanel';
+import { Button } from '../components/Button';
+import { Glass } from '../components/Glass';
 import { MapBackground } from '../components/MapBackground';
 import { MemberMarkers } from '../components/MemberMarkers';
-import { TAB_BAR_HEIGHT, TabBar } from '../components/TabBar';
+import { TAB_BAR_SPACE, TabBar } from '../components/TabBar';
+import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import { useAppActive } from '../hooks/useAppActive';
 import { useCircleLocations } from '../hooks/useCircleLocations';
@@ -45,12 +48,9 @@ export function HomeScreen({ userId }: { userId: string }) {
     live: tab === 'map',
     visible: showsCircle,
   });
-  const { paused, togglePaused } = useLocationSharing(
-    userId,
-    appActive && hasLocation && !!active,
-  );
+  const { paused, togglePaused } = useLocationSharing(userId, appActive && hasLocation && !!active);
 
-  const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
+  const bottomSpace = TAB_BAR_SPACE + insets.bottom;
 
   const centerOnUser = async () => {
     const center = await getCurrentLngLat().catch(() => null);
@@ -88,53 +88,61 @@ export function HomeScreen({ userId }: { userId: string }) {
       <MapBackground
         cameraRef={cameraRef}
         showUserLocation={hasLocation}
-        ornamentBottom={tabBarHeight + 8}
+        ornamentBottom={bottomSpace + 8}
       >
-        <MemberMarkers
-          members={members.filter((member) => member.userId !== userId)}
-          locations={locations}
-        />
+        <MemberMarkers selfId={userId} members={members} locations={locations} />
       </MapBackground>
 
-      {tab === 'map' && hasLocation && (
-        <View style={[styles.actions, { bottom: tabBarHeight + 16 }]}>
-          {active && paused !== null && (
-            <Pressable
-              style={[
-                styles.pause,
-                { backgroundColor: paused ? theme.colors.accent : theme.colors.card },
-              ]}
-              disabled={busy}
-              onPress={() => run(togglePaused)}
-              accessibilityRole="button"
-            >
-              <Ionicons
-                name={paused ? 'play' : 'pause'}
-                size={18}
-                color={paused ? theme.colors.onAccent : theme.colors.accent}
-              />
-              <Text style={{ color: paused ? theme.colors.onAccent : theme.colors.text }}>
-                {paused ? 'Reanudar ubicación' : 'Pausar ubicación'}
-              </Text>
-            </Pressable>
+      {tab === 'map' && (
+        <View style={[styles.top, { top: insets.top + 12 }]} pointerEvents="box-none">
+          {circles.state && (
+            <Glass radius={24} style={styles.circle}>
+              <Pressable
+                style={styles.circlePress}
+                onPress={() => setTab('circle')}
+                accessibilityRole="button"
+              >
+                <Text numberOfLines={1} style={styles.circleName}>
+                  {active?.name ?? 'Únete a un círculo'}
+                </Text>
+              </Pressable>
+            </Glass>
           )}
-          <Pressable
-            style={[styles.recenter, { backgroundColor: theme.colors.card }]}
-            onPress={centerOnUser}
-            accessibilityRole="button"
-            accessibilityLabel="Centrar en mi ubicación"
-          >
-            <Ionicons name="locate" size={24} color={theme.colors.accent} />
-          </Pressable>
+          {hasLocation && (
+            <Glass radius={24} style={styles.locate}>
+              <Pressable
+                style={styles.locatePress}
+                onPress={centerOnUser}
+                accessibilityRole="button"
+                accessibilityLabel="Centrar en mi ubicación"
+              >
+                <Ionicons name="locate" size={24} color={theme.colors.accent} />
+              </Pressable>
+            </Glass>
+          )}
+        </View>
+      )}
+
+      {tab === 'map' && hasLocation && active && paused !== null && (
+        <View style={[styles.pause, { bottom: bottomSpace + 16 }]} pointerEvents="box-none">
+          <Button
+            label={paused ? 'Volver a aparecer' : 'Desaparecer un rato'}
+            icon={paused ? 'eye' : 'eye-off'}
+            disabled={busy}
+            onPress={() => run(togglePaused)}
+          />
         </View>
       )}
 
       {tab !== 'map' && (
-        <View style={[styles.panelArea, { bottom: tabBarHeight }]} pointerEvents="box-none">
+        <View style={styles.panelArea} pointerEvents="box-none">
           <BottomPanel
             key={tab}
-            title={TABS.find(({ id }) => id === tab)!.label}
-            height={height - tabBarHeight - insets.top - 8}
+            title={
+              tab === 'circle' && active ? active.name : TABS.find(({ id }) => id === tab)!.label
+            }
+            height={height - insets.top - 8}
+            bottomSpace={bottomSpace}
           >
             {tab === 'circle' && (
               <CirclePanel userId={userId} circles={circles} locations={locations} />
@@ -158,23 +166,19 @@ export function HomeScreen({ userId }: { userId: string }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  panelArea: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
-  actions: { position: 'absolute', right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  pause: {
+  panelArea: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  top: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    height: 44,
-    paddingHorizontal: 16,
-    borderRadius: 22,
-    elevation: 4,
+    justifyContent: 'space-between',
+    gap: 12,
   },
-  recenter: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-  },
+  circle: { height: 48, flexShrink: 1 },
+  circlePress: { flex: 1, justifyContent: 'center', paddingHorizontal: 18 },
+  circleName: { fontSize: 19, fontWeight: '800' },
+  locate: { width: 48, height: 48, marginLeft: 'auto' },
+  locatePress: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  pause: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
 });

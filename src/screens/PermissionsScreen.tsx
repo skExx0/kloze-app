@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
+import { Text } from '../components/Text';
 import {
   getPermissionStatus,
   requestBackgroundLocation,
@@ -62,26 +63,32 @@ export function PermissionsScreen({ onClose }: { onClose: () => void }) {
 
   return (
     <ScrollView
-      style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.panel }]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.background }]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
       ]}
     >
-      <Text style={[styles.title, { color: theme.colors.text }]}>Antes de empezar</Text>
+      <Text style={styles.title}>Antes de empezar</Text>
       <Text style={[styles.text, { color: theme.colors.textMuted }]}>
         Sin anuncios y sin venta de datos. Puedes cambiar estos permisos cuando quieras.
       </Text>
 
       {steps.map((step) => (
-        <View key={step.title} style={[styles.card, { backgroundColor: theme.colors.card }]}>
+        <View
+          key={step.title}
+          style={[
+            styles.card,
+            { backgroundColor: theme.colors.card, borderColor: theme.colors.cardBorder },
+          ]}
+        >
           <View style={styles.cardHeader}>
             <Ionicons
               name={step.done ? 'checkmark-circle' : 'ellipse-outline'}
               size={22}
-              color={step.done ? theme.colors.success : theme.colors.textMuted}
+              color={step.done ? theme.colors.accent : theme.colors.textMuted}
             />
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{step.title}</Text>
+            <Text style={styles.cardTitle}>{step.title}</Text>
           </View>
           <Text style={[styles.text, { color: theme.colors.textMuted }]}>{step.description}</Text>
           {!step.done && (
@@ -105,9 +112,9 @@ export function PermissionsScreen({ onClose }: { onClose: () => void }) {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, gap: 14 },
-  title: { fontSize: 28, fontWeight: '700' },
-  text: { fontSize: 14, lineHeight: 20 },
-  card: { borderRadius: 16, padding: 16, gap: 10 },
+  title: { fontSize: 34, fontWeight: '800', letterSpacing: -0.5 },
+  text: { fontSize: 15, lineHeight: 21 },
+  card: { borderRadius: 24, borderWidth: 1, padding: 18, gap: 12 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cardTitle: { flex: 1, fontSize: 16, fontWeight: '600' },
+  cardTitle: { flex: 1, fontSize: 18, fontWeight: '700' },
 });

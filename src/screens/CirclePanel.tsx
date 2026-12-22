@@ -1,9 +1,12 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Alert, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Share, StyleSheet, View } from 'react-native';
 
+import { Avatar } from '../components/Avatar';
 import { Button } from '../components/Button';
 import { CircleForm } from '../components/CircleForm';
 import { memberStatus } from '../components/memberStatus';
+import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import type { LocationsByUser } from '../hooks/useCircleLocations';
 import type { useCircles } from '../hooks/useCircles';
@@ -86,33 +89,59 @@ export function CirclePanel({ userId, circles, locations }: Props) {
         </View>
       )}
 
-      <View style={[styles.card, { backgroundColor: theme.colors.card }]}>
-        <Text style={[styles.name, { color: theme.colors.text }]}>{active.name}</Text>
-        <Text style={muted}>Código de invitación</Text>
-        <Text selectable style={[styles.code, { color: theme.colors.text }]}>
-          {active.inviteCode}
-        </Text>
-        <Button
-          label="Compartir código"
-          onPress={() =>
-            run(() =>
-              Share.share({
-                message: `Únete a «${active.name}» en Kloze con el código ${active.inviteCode}`,
-              }),
-            )
-          }
-        />
+      <Text style={[styles.count, muted]}>
+        {members.length > 1
+          ? `Sois ${members.length} en este círculo`
+          : 'Aún no hay nadie más. Comparte el código.'}
+      </Text>
+
+      <View style={styles.members}>
+        {members.map((member, index) => {
+          const location = locations[member.userId];
+          const battery = location?.is_paused ? null : (location?.battery ?? null);
+          return (
+            <View
+              key={member.userId}
+              style={[
+                styles.member,
+                { backgroundColor: theme.colors.card, borderColor: theme.colors.cardBorder },
+              ]}
+            >
+              <View style={styles.memberTop}>
+                <Avatar name={member.name} index={index} size={54} battery={battery} />
+                {location?.is_paused && (
+                  <Ionicons name="eye-off" size={20} color={theme.colors.textMuted} />
+                )}
+                {battery !== null && (
+                  <View style={styles.battery}>
+                    {location?.is_charging && (
+                      <Ionicons name="flash" size={14} color={theme.colors.text} />
+                    )}
+                    <Text style={styles.batteryText}>{battery} %</Text>
+                  </View>
+                )}
+              </View>
+              <Text numberOfLines={1} style={styles.name}>
+                {member.name}
+                {member.userId === userId && ', tú'}
+              </Text>
+              <Text style={muted}>{memberStatus(location)}</Text>
+            </View>
+          );
+        })}
       </View>
 
-      {members.map((member) => (
-        <View key={member.userId} style={[styles.member, { borderColor: theme.colors.border }]}>
-          <Text style={[styles.memberName, { color: theme.colors.text }]}>
-            {member.name}
-            {member.userId === userId && ' (tú)'}
-          </Text>
-          <Text style={muted}>{memberStatus(locations[member.userId])}</Text>
-        </View>
-      ))}
+      <Button
+        label={`Invitar con ${active.inviteCode}`}
+        icon="share-social"
+        onPress={() =>
+          run(() =>
+            Share.share({
+              message: `Únete a «${active.name}» en Kloze con el código ${active.inviteCode}`,
+            }),
+          )
+        }
+      />
 
       {adding && <CircleForm onDone={finishForm} />}
       <Button
@@ -132,16 +161,11 @@ export function CirclePanel({ userId, circles, locations }: Props) {
 
 const styles = StyleSheet.create({
   circles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  card: { borderRadius: 16, padding: 16, gap: 8 },
-  name: { fontSize: 18, fontWeight: '700' },
-  code: { fontSize: 24, fontWeight: '700', letterSpacing: 3 },
-  member: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  memberName: { flexShrink: 1, fontSize: 16, fontWeight: '600' },
+  count: { fontSize: 16 },
+  members: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  member: { width: '48.3%', borderRadius: 24, borderWidth: 1, padding: 14 },
+  memberTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  battery: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  batteryText: { fontSize: 15, fontWeight: '700' },
+  name: { fontSize: 19, fontWeight: '700', marginTop: 8 },
 });

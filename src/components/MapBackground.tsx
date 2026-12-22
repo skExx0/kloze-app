@@ -19,7 +19,8 @@ export function MapBackground({ cameraRef, showUserLocation, ornamentBottom, chi
       style={StyleSheet.absoluteFill}
       mapStyle={theme.mapStyle}
       logo={false}
-      attributionPosition={{ bottom: ornamentBottom, left: 8 }}
+      attributionPosition={{ bottom: ornamentBottom, left: 12 }}
+      compass={false}
     >
       <Camera ref={cameraRef} initialViewState={{ center: [-3.7038, 40.4168], zoom: 5 }} />
       {showUserLocation && <NativeUserLocation />}

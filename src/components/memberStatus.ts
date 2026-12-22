@@ -10,8 +10,5 @@ function timeAgo(timestamp: string) {
 
 export function memberStatus(location: MemberLocation | undefined) {
   if (!location) return 'Sin ubicación';
-  if (location.is_paused) return 'En pausa';
-  const time = timeAgo(location.updated_at);
-  if (location.battery === null) return time;
-  return `${time} · ${location.battery} %${location.is_charging ? ' ⚡' : ''}`;
+  return location.is_paused ? 'En pausa' : timeAgo(location.updated_at);
 }

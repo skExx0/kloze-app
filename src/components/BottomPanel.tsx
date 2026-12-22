@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Keyboard, PanResponder, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Keyboard, PanResponder, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
+import { Glass } from './Glass';
+import { Text } from './Text';
 
 interface Props {
   title: string;
   height: number;
+  bottomSpace: number;
   children: ReactNode;
 }
 
-export function BottomPanel({ title, height, children }: Props) {
+export function BottomPanel({ title, height, bottomSpace, children }: Props) {
   const { theme } = useTheme();
-  const collapsed = height - 96;
-  const half = height * 0.45;
+  const collapsed = height - bottomSpace - 84;
+  const half = height * 0.28;
   const snapPoints = [0, half, collapsed];
 
   const translateY = useRef(new Animated.Value(half)).current;
@@ -55,22 +58,22 @@ export function BottomPanel({ title, height, children }: Props) {
   });
 
   return (
-    <Animated.View
-      style={[
-        styles.panel,
-        { height, backgroundColor: theme.colors.panel, transform: [{ translateY }] },
-      ]}
-    >
-      <View {...panResponder.panHandlers} style={styles.header}>
-        <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
-        <Text style={[styles.title, { color: theme.colors.text }]}>{title}</Text>
-      </View>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: hidden + keyboardHeight + 20 }]}
-      >
-        {children}
-      </ScrollView>
+    <Animated.View style={[styles.panel, { height, transform: [{ translateY }] }]}>
+      <Glass panel radius={30} style={styles.glass}>
+        <View {...panResponder.panHandlers} style={styles.header}>
+          <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
+          <Text style={styles.title}>{title}</Text>
+        </View>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: hidden + bottomSpace + keyboardHeight + 20 },
+          ]}
+        >
+          {children}
+        </ScrollView>
+      </Glass>
     </Animated.View>
   );
 }
@@ -81,11 +84,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
   },
-  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 },
+  glass: { flex: 1, borderBottomWidth: 0 },
+  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6 },
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginBottom: 12 },
-  title: { fontSize: 22, fontWeight: '700' },
+  title: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
   content: { paddingHorizontal: 20, gap: 12 },
 });

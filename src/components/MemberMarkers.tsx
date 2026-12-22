@@ -1,19 +1,20 @@
 import { Marker } from '@maplibre/maplibre-react-native';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { LocationsByUser } from '../hooks/useCircleLocations';
 import type { Member } from '../services/circles';
-import { useTheme } from '../theme/ThemeProvider';
+import { Avatar } from './Avatar';
 import { memberStatus } from './memberStatus';
+import { Text } from './Text';
 
 interface Props {
+  selfId: string;
   members: Member[];
   locations: LocationsByUser;
 }
 
-export function MemberMarkers({ members, locations }: Props) {
-  const { theme } = useTheme();
+export function MemberMarkers({ selfId, members, locations }: Props) {
   const [, refreshTimes] = useState(0);
 
   useEffect(() => {
@@ -21,26 +22,18 @@ export function MemberMarkers({ members, locations }: Props) {
     return () => clearInterval(timer);
   }, []);
 
-  return members.map(({ userId, name }) => {
+  return members.map(({ userId, name }, index) => {
     const location = locations[userId];
-    if (!location || location.lat === null || location.lng === null) return null;
+    if (userId === selfId || !location || location.lat === null || location.lng === null) {
+      return null;
+    }
     return (
       <Marker key={userId} id={userId} lngLat={[location.lng, location.lat]}>
         <View style={styles.marker} collapsable={false}>
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: theme.colors.accent, borderColor: theme.colors.card },
-            ]}
-          >
-            <Text style={[styles.initial, { color: theme.colors.onAccent }]}>
-              {name.charAt(0).toUpperCase()}
-            </Text>
-          </View>
-          <View style={[styles.label, { backgroundColor: theme.colors.card }]}>
-            <Text style={[styles.name, { color: theme.colors.text }]}>{name}</Text>
-            <Text style={[styles.status, { color: theme.colors.textMuted }]}>
-              {memberStatus(location)}
+          <Avatar name={name} index={index} size={60} battery={location.battery} />
+          <View style={styles.tag}>
+            <Text style={styles.name}>
+              {name} <Text style={styles.time}>{memberStatus(location).toLowerCase()}</Text>
             </Text>
           </View>
         </View>
@@ -50,17 +43,14 @@ export function MemberMarkers({ members, locations }: Props) {
 }
 
 const styles = StyleSheet.create({
-  marker: { alignItems: 'center', gap: 2 },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
+  marker: { alignItems: 'center' },
+  tag: {
+    marginTop: -8,
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    paddingHorizontal: 11,
+    paddingVertical: 4,
   },
-  initial: { fontSize: 16, fontWeight: '700' },
-  label: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, alignItems: 'center' },
-  name: { fontSize: 12, fontWeight: '600' },
-  status: { fontSize: 10 },
+  name: { fontSize: 14, fontWeight: '700', color: '#17171a' },
+  time: { fontSize: 14, fontWeight: '400', color: '#17171a' },
 });

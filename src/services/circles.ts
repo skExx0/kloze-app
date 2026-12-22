@@ -56,10 +56,6 @@ export async function joinCircle(code: string, memberName: string): Promise<stri
 export async function leaveCircle(circle: Circle, userId: string) {
   const { error } = circle.isOwner
     ? await supabase.from('groups').delete().eq('id', circle.id)
-    : await supabase
-        .from('group_members')
-        .delete()
-        .eq('group_id', circle.id)
-        .eq('user_id', userId);
+    : await supabase.from('group_members').delete().eq('group_id', circle.id).eq('user_id', userId);
   if (error) throw error;
 }

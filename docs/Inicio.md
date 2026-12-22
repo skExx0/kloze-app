@@ -18,6 +18,7 @@ App móvil de ubicación compartida, open source (AGPL-3.0), sin anuncios ni ven
 - [[Arquitectura]]
 - [[Base de datos]]
 - [[Decisiones]]
+- [[Diseño]]
 - [[Desarrollo]]
 
 ## Incidencias

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
+import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import { signIn, signUp } from '../services/auth';
 import { useTheme } from '../theme/ThemeProvider';
@@ -28,13 +29,12 @@ export function AuthScreen() {
       }
     });
 
-  const valid =
-    email.includes('@') && password.length >= (registering ? MIN_PASSWORD_LENGTH : 1);
+  const valid = email.includes('@') && password.length >= (registering ? MIN_PASSWORD_LENGTH : 1);
 
   return (
     <KeyboardAvoidingView
       behavior="padding"
-      style={[styles.root, { backgroundColor: theme.colors.panel }]}
+      style={[styles.root, { backgroundColor: theme.colors.background }]}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -43,7 +43,7 @@ export function AuthScreen() {
           { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
         ]}
       >
-        <Text style={[styles.title, { color: theme.colors.text }]}>Kloze</Text>
+        <Text style={styles.title}>Kloze</Text>
         <Text style={[styles.text, { color: theme.colors.textMuted }]}>
           Tu ubicación, solo con tu círculo.
         </Text>
@@ -84,6 +84,6 @@ export function AuthScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, gap: 14 },
-  title: { fontSize: 34, fontWeight: '700' },
-  text: { fontSize: 15, marginBottom: 10 },
+  title: { fontSize: 56, fontWeight: '800', letterSpacing: -1.5 },
+  text: { fontSize: 18, marginBottom: 10 },
 });

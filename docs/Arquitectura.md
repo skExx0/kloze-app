@@ -22,7 +22,7 @@ tags:
 | `src/hooks/` | Círculos, ubicaciones en vivo y envío de la propia |
 | `src/components/` | Mapa, marcadores, panel arrastrable, formularios |
 | `src/services/` | Permisos, ubicación y todo el acceso a Supabase |
-| `src/theme/` | Temas Oscuro y Claro |
+| `src/theme/` | Temas Blanco, Negro y Morado, y colores del mapa. Ver [[Diseño]] |
 | `supabase/schema.sql` | [[Base de datos]] |
 
 ## Reglas

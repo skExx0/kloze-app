@@ -6,7 +6,9 @@ import { themes, type Theme, type ThemeName } from './themes';
 
 const STORAGE_KEY = 'theme';
 
-const ThemeContext = createContext<{ theme: Theme; setTheme: (name: ThemeName) => void } | null>(null);
+const ThemeContext = createContext<{ theme: Theme; setTheme: (name: ThemeName) => void } | null>(
+  null,
+);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
@@ -14,7 +16,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((value) => {
-      if (value === 'dark' || value === 'light') setStored(value);
+      if (value && value in themes) setStored(value as ThemeName);
     });
   }, []);
 
@@ -23,7 +25,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     AsyncStorage.setItem(STORAGE_KEY, name);
   };
 
-  const theme = themes[stored ?? (system === 'light' ? 'light' : 'dark')];
+  const theme = themes[stored ?? (system === 'light' ? 'white' : 'black')];
 
   return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
 }

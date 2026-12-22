@@ -1,6 +1,7 @@
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
+import { FONT_FAMILY } from '../theme/themes';
 
 export function Field(props: TextInputProps) {
   const { theme } = useTheme();
@@ -12,7 +13,7 @@ export function Field(props: TextInputProps) {
       style={[
         styles.field,
         {
-          backgroundColor: theme.colors.card,
+          backgroundColor: theme.colors.field,
           borderColor: theme.colors.border,
           color: theme.colors.text,
         },
@@ -23,5 +24,12 @@ export function Field(props: TextInputProps) {
 }
 
 const styles = StyleSheet.create({
-  field: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  field: {
+    fontFamily: FONT_FAMILY,
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    fontSize: 16,
+  },
 });

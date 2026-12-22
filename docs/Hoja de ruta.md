@@ -25,6 +25,10 @@ tags:
 - [x] Pausar ubicación (modo fantasma)
 - [ ] [[Probar el Hito 2 con dos teléfonos]]
 
+## Diseño
+
+- [x] Estilo cristal con temas Blanco, Negro y Morado (ver [[Diseño]])
+
 ## Hito 3: rastreo
 
 - [ ] `TRACKING_PRESETS`
