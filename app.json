@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Kloze",
+    "slug": "kloze",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "io.github.skexx0.kloze",
+      "permissions": ["android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"]
+    },
+    "ios": {
+      "bundleIdentifier": "io.github.skexx0.kloze"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-splash-screen",
+      "expo-font",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true,
+          "locationWhenInUsePermission": "Kloze usa tu ubicación para mostrarte en el mapa de tu círculo.",
+          "locationAlwaysAndWhenInUsePermission": "Kloze usa tu ubicación en segundo plano para compartirla con tu círculo."
+        }
+      ]
+    ]
+  }
+}
