@@ -24,6 +24,24 @@ export async function signUp(email: string, password: string) {
   return { needsConfirmation: !data.session };
 }
 
+export async function getEmail() {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.email ?? '';
+}
+
+export async function changePassword(email: string, current: string, next: string) {
+  await signIn(email, current);
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) throw error;
+  await supabase.auth.signOut({ scope: 'others' });
+}
+
+export async function deleteAccount() {
+  const { error } = await supabase.rpc('delete_account');
+  if (error) throw error;
+  await supabase.auth.signOut({ scope: 'local' });
+}
+
 export async function signOut(userId: string) {
   await stopSharing(userId);
   const { error } = await supabase.auth.signOut({ scope: 'local' });

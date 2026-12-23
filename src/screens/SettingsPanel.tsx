@@ -1,20 +1,35 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '../components/Button';
+import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
-import { signOut } from '../services/auth';
+import { deleteAccount, signOut } from '../services/auth';
 import { useTheme } from '../theme/ThemeProvider';
 import { themes } from '../theme/themes';
 
 interface Props {
   userId: string;
+  lockEnabled: boolean;
+  onToggleLock: () => Promise<void>;
   onOpenPermissions: () => void;
 }
 
-export function SettingsPanel({ userId, onOpenPermissions }: Props) {
+export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermissions }: Props) {
   const { theme, setTheme } = useTheme();
   const { busy, run } = useAction();
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const confirmDelete = () =>
+    Alert.alert(
+      'Borrar mi cuenta',
+      'Se borrarán tu cuenta, tu ubicación y tu historial. Los círculos que administras pasarán a otra persona, o se borrarán si estás a solas. No se puede deshacer.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Borrar', style: 'destructive', onPress: () => run(deleteAccount) },
+      ],
+    );
 
   return (
     <>
@@ -45,16 +60,34 @@ export function SettingsPanel({ userId, onOpenPermissions }: Props) {
         variant="secondary"
         onPress={onOpenPermissions}
       />
+      <Button
+        label={lockEnabled ? 'Quitar bloqueo con huella o PIN' : 'Bloquear con huella o PIN'}
+        icon={lockEnabled ? 'lock-open' : 'lock-closed'}
+        variant="secondary"
+        disabled={busy}
+        onPress={() => run(onToggleLock)}
+      />
       <Text style={[styles.heading, { color: theme.colors.textMuted }]}>Cuenta</Text>
+      {changingPassword ? (
+        <ChangePasswordForm onDone={() => setChangingPassword(false)} />
+      ) : (
+        <Button
+          label="Cambiar contraseña"
+          icon="key"
+          variant="secondary"
+          onPress={() => setChangingPassword(true)}
+        />
+      )}
       <Text style={{ color: theme.colors.textMuted }}>
         Al cerrar sesión se borra tu última ubicación.
       </Text>
       <Button
         label="Cerrar sesión"
-        variant="danger"
+        variant="secondary"
         disabled={busy}
         onPress={() => run(() => signOut(userId))}
       />
+      <Button label="Borrar mi cuenta" variant="danger" disabled={busy} onPress={confirmDelete} />
     </>
   );
 }

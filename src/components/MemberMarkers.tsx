@@ -1,20 +1,67 @@
-import { Marker } from '@maplibre/maplibre-react-native';
-import { useEffect, useState } from 'react';
+import { ViewAnnotation, type ViewAnnotationRef } from '@maplibre/maplibre-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { LocationsByUser } from '../hooks/useCircleLocations';
 import type { Member } from '../services/circles';
+import { useTheme } from '../theme/ThemeProvider';
 import { Avatar } from './Avatar';
 import { memberStatus } from './memberStatus';
 import { Text } from './Text';
+
+const AVATAR_SIZE = 60;
+
+interface MarkerProps {
+  id: string;
+  name: string;
+  index: number;
+  lngLat: [number, number];
+  battery: number | null;
+  status: string;
+  onPress: () => void;
+}
+
+function MemberMarker({ id, name, index, lngLat, battery, status, onPress }: MarkerProps) {
+  const { theme } = useTheme();
+  const annotation = useRef<ViewAnnotationRef>(null);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => annotation.current?.refresh());
+    return () => cancelAnimationFrame(frame);
+  }, [name, index, battery, status, theme]);
+
+  return (
+    <ViewAnnotation
+      ref={annotation}
+      id={id}
+      lngLat={lngLat}
+      anchor="top"
+      offset={[0, -AVATAR_SIZE / 2]}
+      onPress={(event) => {
+        event.stopPropagation();
+        onPress();
+      }}
+    >
+      <View style={styles.marker} collapsable={false}>
+        <Avatar name={name} index={index} size={AVATAR_SIZE} battery={battery} />
+        <View style={styles.tag}>
+          <Text style={styles.name}>
+            {name} <Text style={styles.time}>{status}</Text>
+          </Text>
+        </View>
+      </View>
+    </ViewAnnotation>
+  );
+}
 
 interface Props {
   selfId: string;
   members: Member[];
   locations: LocationsByUser;
+  onSelect: (userId: string) => void;
 }
 
-export function MemberMarkers({ selfId, members, locations }: Props) {
+export function MemberMarkers({ selfId, members, locations, onSelect }: Props) {
   const [, refreshTimes] = useState(0);
 
   useEffect(() => {
@@ -28,16 +75,16 @@ export function MemberMarkers({ selfId, members, locations }: Props) {
       return null;
     }
     return (
-      <Marker key={userId} id={userId} lngLat={[location.lng, location.lat]}>
-        <View style={styles.marker} collapsable={false}>
-          <Avatar name={name} index={index} size={60} battery={location.battery} />
-          <View style={styles.tag}>
-            <Text style={styles.name}>
-              {name} <Text style={styles.time}>{memberStatus(location).toLowerCase()}</Text>
-            </Text>
-          </View>
-        </View>
-      </Marker>
+      <MemberMarker
+        key={userId}
+        id={userId}
+        name={name}
+        index={index}
+        lngLat={[location.lng, location.lat]}
+        battery={location.battery}
+        status={memberStatus(location).toLowerCase()}
+        onPress={() => onSelect(userId)}
+      />
     );
   });
 }

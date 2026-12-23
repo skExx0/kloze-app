@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Alert, Share, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '../components/Avatar';
 import { Button } from '../components/Button';
@@ -10,19 +10,27 @@ import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import type { LocationsByUser } from '../hooks/useCircleLocations';
 import type { useCircles } from '../hooks/useCircles';
-import { leaveCircle, type Circle } from '../services/circles';
+import {
+  leaveCircle,
+  regenerateInviteCode,
+  removeMember,
+  type Circle,
+  type Member,
+} from '../services/circles';
 import { useTheme } from '../theme/ThemeProvider';
 
 interface Props {
   userId: string;
   circles: ReturnType<typeof useCircles>;
   locations: LocationsByUser;
+  onSelectMember: (userId: string) => void;
 }
 
-export function CirclePanel({ userId, circles, locations }: Props) {
+export function CirclePanel({ userId, circles, locations, onSelectMember }: Props) {
   const { theme } = useTheme();
   const { busy, run } = useAction();
   const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState(false);
   const { state, failed, reload } = circles;
   const muted = { color: theme.colors.textMuted };
 
@@ -52,6 +60,37 @@ export function CirclePanel({ userId, circles, locations }: Props) {
       </>
     );
   }
+
+  const confirmRemove = (member: Member) =>
+    Alert.alert(
+      `Expulsar a ${member.name}`,
+      'Dejará de veros y el código de invitación cambiará para que no pueda volver a entrar.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Expulsar',
+          style: 'destructive',
+          onPress: () =>
+            run(async () => {
+              await removeMember(active.id, member.userId);
+              await reload();
+            }),
+        },
+      ],
+    );
+
+  const confirmNewCode = () =>
+    Alert.alert('Cambiar el código', 'El código actual dejará de funcionar.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Cambiar',
+        onPress: () =>
+          run(async () => {
+            await regenerateInviteCode(active.id);
+            await reload();
+          }),
+      },
+    ]);
 
   const confirmLeave = (circle: Circle) =>
     Alert.alert(
@@ -100,7 +139,10 @@ export function CirclePanel({ userId, circles, locations }: Props) {
           const location = locations[member.userId];
           const battery = location?.is_paused ? null : (location?.battery ?? null);
           return (
-            <View
+            <Pressable
+              onPress={() => onSelectMember(member.userId)}
+              disabled={location?.lat == null}
+              accessibilityRole="button"
               key={member.userId}
               style={[
                 styles.member,
@@ -126,7 +168,17 @@ export function CirclePanel({ userId, circles, locations }: Props) {
                 {member.userId === userId && ', tú'}
               </Text>
               <Text style={muted}>{memberStatus(location)}</Text>
-            </View>
+              {managing && member.userId !== userId && (
+                <View style={styles.remove}>
+                  <Button
+                    label="Expulsar"
+                    variant="danger"
+                    disabled={busy}
+                    onPress={() => confirmRemove(member)}
+                  />
+                </View>
+              )}
+            </Pressable>
           );
         })}
       </View>
@@ -142,6 +194,23 @@ export function CirclePanel({ userId, circles, locations }: Props) {
           )
         }
       />
+
+      {managing && (
+        <Button
+          label="Cambiar el código"
+          icon="refresh"
+          variant="secondary"
+          disabled={busy}
+          onPress={confirmNewCode}
+        />
+      )}
+      {active.isOwner && (
+        <Button
+          label={managing ? 'Terminar' : 'Administrar círculo'}
+          variant="secondary"
+          onPress={() => setManaging(!managing)}
+        />
+      )}
 
       {adding && <CircleForm onDone={finishForm} />}
       <Button
@@ -166,6 +235,7 @@ const styles = StyleSheet.create({
   member: { width: '48.3%', borderRadius: 24, borderWidth: 1, padding: 14 },
   memberTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   battery: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  remove: { marginTop: 12 },
   batteryText: { fontSize: 15, fontWeight: '700' },
   name: { fontSize: 19, fontWeight: '700', marginTop: 8 },
 });

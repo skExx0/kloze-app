@@ -10,7 +10,7 @@ App móvil de ubicación compartida, open source (AGPL-3.0), sin anuncios ni ven
 
 > [!info] Estado actual (22-12-2026)
 > **Hitos 1 y 2** programados y compilados. Falta [[Probar el APK en un teléfono]] y [[Probar el Hito 2 con dos teléfonos]].
-> Bloquea el registro: [[Correos de registro limitados]].
+> Primer paquete de [[Seguridad]] añadido.
 
 ## Notas
 
@@ -19,6 +19,7 @@ App móvil de ubicación compartida, open source (AGPL-3.0), sin anuncios ni ven
 - [[Base de datos]]
 - [[Decisiones]]
 - [[Diseño]]
+- [[Seguridad]]
 - [[Desarrollo]]
 
 ## Incidencias

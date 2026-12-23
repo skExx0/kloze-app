@@ -4,12 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
+import { Logo } from '../components/Logo';
+import { PasswordChecklist } from '../components/PasswordChecklist';
+import { PasswordField } from '../components/PasswordField';
 import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import { signIn, signUp } from '../services/auth';
+import { isStrongPassword } from '../services/passwordRules';
 import { useTheme } from '../theme/ThemeProvider';
-
-const MIN_PASSWORD_LENGTH = 8;
 
 export function AuthScreen() {
   const { theme } = useTheme();
@@ -29,7 +31,8 @@ export function AuthScreen() {
       }
     });
 
-  const valid = email.includes('@') && password.length >= (registering ? MIN_PASSWORD_LENGTH : 1);
+  const valid =
+    email.includes('@') && (registering ? isStrongPassword(password, email) : password.length > 0);
 
   return (
     <KeyboardAvoidingView
@@ -43,6 +46,7 @@ export function AuthScreen() {
           { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
         ]}
       >
+        <Logo size={96} />
         <Text style={styles.title}>Kloze</Text>
         <Text style={[styles.text, { color: theme.colors.textMuted }]}>
           Tu ubicación, solo con tu círculo.
@@ -55,16 +59,13 @@ export function AuthScreen() {
           autoComplete="email"
           keyboardType="email-address"
         />
-        <Field
-          placeholder={
-            registering ? `Contraseña (mínimo ${MIN_PASSWORD_LENGTH} caracteres)` : 'Contraseña'
-          }
+        <PasswordField
+          placeholder="Contraseña"
           value={password}
           onChangeText={setPassword}
-          autoCapitalize="none"
           autoComplete={registering ? 'new-password' : 'current-password'}
-          secureTextEntry
         />
+        {registering && <PasswordChecklist password={password} email={email} />}
         <Button
           label={registering ? 'Crear cuenta' : 'Entrar'}
           disabled={busy || !valid}

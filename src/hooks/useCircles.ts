@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { listCircles, listMembers, type Circle, type Member } from '../services/circles';
 
 const STORAGE_KEY = 'active-circle';
+const RETRY_DELAY = 15_000;
 
 interface State {
   circles: Circle[];
@@ -32,7 +33,20 @@ export function useCircles(userId: string, enabled: boolean) {
   );
 
   useEffect(() => {
-    if (enabled) reload().catch(() => setFailed(true));
+    if (!enabled) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    const load = () =>
+      reload().catch(() => {
+        if (cancelled) return;
+        setFailed(true);
+        timer = setTimeout(load, RETRY_DELAY);
+      });
+    load();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [enabled, reload]);
 
   return { state, failed, reload };

@@ -50,6 +50,7 @@ export async function createCircle(name: string, memberName: string): Promise<st
 export async function joinCircle(code: string, memberName: string): Promise<string> {
   const { data, error } = await supabase.rpc('join_group', { code, member_name: memberName });
   if (error) throw error;
+  if (!data?.id) throw new Error('invalid_invite_code');
   return data.id;
 }
 
@@ -57,5 +58,18 @@ export async function leaveCircle(circle: Circle, userId: string) {
   const { error } = circle.isOwner
     ? await supabase.from('groups').delete().eq('id', circle.id)
     : await supabase.from('group_members').delete().eq('group_id', circle.id).eq('user_id', userId);
+  if (error) throw error;
+}
+
+export async function removeMember(circleId: string, userId: string) {
+  const { error } = await supabase.rpc('remove_member', {
+    target_group: circleId,
+    target_user: userId,
+  });
+  if (error) throw error;
+}
+
+export async function regenerateInviteCode(circleId: string) {
+  const { error } = await supabase.rpc('regenerate_invite_code', { target_group: circleId });
   if (error) throw error;
 }

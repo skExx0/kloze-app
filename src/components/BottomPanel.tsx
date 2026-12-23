@@ -9,14 +9,14 @@ interface Props {
   title: string;
   height: number;
   bottomSpace: number;
+  onClose: () => void;
   children: ReactNode;
 }
 
-export function BottomPanel({ title, height, bottomSpace, children }: Props) {
+export function BottomPanel({ title, height, bottomSpace, onClose, children }: Props) {
   const { theme } = useTheme();
-  const collapsed = height - bottomSpace - 84;
   const half = height * 0.28;
-  const snapPoints = [0, half, collapsed];
+  const snapPoints = [0, half, height];
 
   const translateY = useRef(new Animated.Value(half)).current;
   const position = useRef(half);
@@ -25,6 +25,12 @@ export function BottomPanel({ title, height, bottomSpace, children }: Props) {
 
   const snapTo = (value: number) => {
     position.current = value;
+    if (value === height) {
+      Animated.timing(translateY, { toValue: value, duration: 160, useNativeDriver: true }).start(
+        onClose,
+      );
+      return;
+    }
     setHidden(value);
     Animated.spring(translateY, { toValue: value, useNativeDriver: true, bounciness: 0 }).start();
   };
@@ -41,7 +47,7 @@ export function BottomPanel({ title, height, bottomSpace, children }: Props) {
     };
   }, []);
 
-  const clamp = (value: number) => Math.min(Math.max(value, 0), collapsed);
+  const clamp = (value: number) => Math.min(Math.max(value, 0), height);
 
   const panResponder = PanResponder.create({
     onStartShouldSetPanResponder: () => true,

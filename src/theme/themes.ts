@@ -27,6 +27,7 @@ export interface Theme {
     ringTrack: string;
     avatarBorder: string;
     danger: string;
+    logoDot: string;
   };
 }
 
@@ -76,6 +77,7 @@ export const themes: Record<ThemeName, Theme> = {
       ringTrack: '#cdcdd4',
       avatarBorder: '#ffffff',
       danger: '#c62a2f',
+      logoDot: '#e8452f',
     },
   },
   black: {
@@ -110,6 +112,7 @@ export const themes: Record<ThemeName, Theme> = {
       ringTrack: '#55555e',
       avatarBorder: '#17171a',
       danger: '#ff8a85',
+      logoDot: '#ff6a55',
     },
   },
   purple: {
@@ -144,6 +147,7 @@ export const themes: Record<ThemeName, Theme> = {
       ringTrack: '#5a4a8c',
       avatarBorder: '#ffffff',
       danger: '#ff9d96',
+      logoDot: '#ffc542',
     },
   },
 };

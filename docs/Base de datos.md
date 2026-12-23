@@ -23,7 +23,7 @@ erDiagram
 | Tabla | Leer | Escribir |
 | --- | --- | --- |
 | `groups` | Miembros | El propietario cambia el nombre o borra |
-| `group_members` | Miembros del mismo círculo | Cada uno cambia su nombre o se va; el propietario expulsa |
+| `group_members` | Miembros del mismo círculo | Cada uno cambia su nombre o se va |
 | `last_locations` | Uno mismo y sus círculos | Solo uno mismo |
 | `safe_zones` | Miembros | Miembros |
 | `location_history` | Uno mismo y sus círculos, desde que ambos están en él | Solo uno mismo (añadir y borrar) |
@@ -33,7 +33,10 @@ Sin iniciar sesión no se accede a nada.
 ## Funciones para la app
 
 - `create_group(group_name, member_name)` crea el círculo y añade a quien lo crea como propietario.
-- `join_group(code, member_name)` une por código. Si no existe, devuelve `invalid_invite_code`.
+- `join_group(code, member_name)` une por código. Si no existe, devuelve un resultado vacío; con demasiados fallos, `too_many_attempts`.
+- `remove_member(target_group, target_user)` expulsa y cambia el código. Solo quien administra.
+- `regenerate_invite_code(target_group)` cambia el código. Solo quien administra.
+- `delete_account()` borra la cuenta de quien la llama.
 
 > [!important] Modo fantasma
 > Con `is_paused = true`, `lat` y `lng` deben ser `null`. La base de datos rechaza lo contrario, así que al pausar no queda guardada la última posición en `last_locations`.

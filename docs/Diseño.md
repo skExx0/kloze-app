@@ -20,6 +20,14 @@ De inicio se usa Blanco o Negro según el modo del teléfono. El tema se cambia 
 
 Para añadir otro, basta con una entrada más en `src/theme/themes.ts`, con sus colores y los de su mapa.
 
+## Logo
+
+Una K cuyo brazo superior es un punto: una persona en el mapa. El punto es rojo en Blanco y Negro, y amarillo en Morado.
+
+- `src/components/Logo.tsx` lo dibuja dentro de la app.
+- `assets/icon-*.png` son las capas del icono de Android; `icon-monochrome.png` es la de los iconos temáticos.
+- El icono del teléfono cambia con el tema al salir de la app (`useAppIcon.ts`). Algunos móviles tardan unos segundos.
+
 ## Personas
 
 - Cada persona tiene un color según su orden de llegada al círculo, igual para todos.

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kloze",
     "slug": "kloze",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
@@ -15,14 +15,31 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-white.png",
+        "backgroundColor": "#ffffff",
+        "monochromeImage": "./assets/icon-monochrome.png"
+      },
+      "versionCode": 2
     },
     "ios": {
       "bundleIdentifier": "io.github.skexx0.kloze"
     },
     "plugins": [
       "expo-status-bar",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon-white.png",
+          "imageWidth": 260,
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/icon-black.png",
+            "backgroundColor": "#111113"
+          }
+        }
+      ],
       [
         "expo-font",
         {
@@ -69,7 +86,37 @@
           "locationWhenInUsePermission": "Kloze usa tu ubicación para mostrarte en el mapa de tu círculo.",
           "locationAlwaysAndWhenInUsePermission": "Kloze usa tu ubicación en segundo plano para compartirla con tu círculo."
         }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Black",
+            "ios": "./assets/icon-ios-black.png",
+            "android": {
+              "foregroundImage": "./assets/icon-black.png",
+              "backgroundColor": "#111113",
+              "monochromeImage": "./assets/icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Purple",
+            "ios": "./assets/icon-ios-purple.png",
+            "android": {
+              "foregroundImage": "./assets/icon-purple.png",
+              "backgroundColor": "#3b2a78",
+              "monochromeImage": "./assets/icon-monochrome.png"
+            }
+          }
+        ]
       ]
-    ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

@@ -1,5 +1,5 @@
 ---
-estado: abierta
+estado: cerrada
 prioridad: alta
 hito: 2
 creada: 2026-12-22
@@ -21,3 +21,5 @@ Opciones:
 Para la beta cerrada basta la 1; antes de abrirla, pasar a la 2.
 
 [Documentación de SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+
+**Solución:** confirmación por correo desactivada el 22-12-2026 para la beta cerrada. Antes de abrirla al público hay que configurar un SMTP propio.

@@ -5,9 +5,13 @@ const MESSAGES: Record<string, string> = {
   email_address_invalid: 'Ese correo no es válido.',
   validation_failed: 'Revisa el correo y la contraseña.',
   weak_password: 'La contraseña es demasiado débil.',
+  same_password: 'La contraseña nueva tiene que ser distinta de la actual.',
   over_email_send_rate_limit: 'Se han enviado demasiados correos. Prueba más tarde.',
   over_request_rate_limit: 'Demasiados intentos. Espera unos minutos.',
   invalid_invite_code: 'No existe ningún círculo con ese código.',
+  too_many_attempts: 'Demasiados códigos incorrectos. Prueba dentro de una hora.',
+  not_owner: 'Solo quien administra el círculo puede hacer eso.',
+  lock_unavailable: 'Activa antes una huella o un PIN en los ajustes del teléfono.',
   location_unavailable: 'No se pudo obtener tu ubicación. Comprueba que el GPS está activado.',
 };
 

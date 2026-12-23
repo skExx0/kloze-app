@@ -140,15 +140,30 @@ begin
 end;
 $$;
 
+create table private.join_attempts (
+  user_id uuid not null references auth.users on delete cascade,
+  attempted_at timestamptz not null default now()
+);
+create index join_attempts_user_id_idx on private.join_attempts (user_id, attempted_at);
+alter table private.join_attempts enable row level security;
+
 create function public.join_group(code text, member_name text) returns public.groups
 language plpgsql security definer set search_path = ''
 as $$
 declare
   target public.groups;
 begin
+  delete from private.join_attempts
+  where user_id = auth.uid() and attempted_at < now() - interval '1 hour';
+
+  if (select count(*) from private.join_attempts where user_id = auth.uid()) >= 10 then
+    raise exception 'too_many_attempts';
+  end if;
+
   select * into target from public.groups where invite_code = upper(btrim(code));
   if not found then
-    raise exception 'invalid_invite_code';
+    insert into private.join_attempts (user_id) values (auth.uid());
+    return null;
   end if;
 
   insert into public.group_members (group_id, user_id, display_name)
@@ -156,6 +171,65 @@ begin
   on conflict do nothing;
 
   return target;
+end;
+$$;
+
+create function public.regenerate_invite_code(target_group uuid) returns text
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  new_code text;
+begin
+  if not private.is_owner(target_group) then
+    raise exception 'not_owner';
+  end if;
+
+  update public.groups set invite_code = private.generate_invite_code()
+  where id = target_group
+  returning invite_code into new_code;
+
+  return new_code;
+end;
+$$;
+
+create function public.remove_member(target_group uuid, target_user uuid) returns text
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not private.is_owner(target_group) then
+    raise exception 'not_owner';
+  end if;
+
+  delete from public.group_members
+  where group_id = target_group and user_id = target_user and role <> 'owner';
+
+  return public.regenerate_invite_code(target_group);
+end;
+$$;
+
+create function public.delete_account() returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  owned uuid;
+  heir uuid;
+begin
+  for owned in
+    select group_id from public.group_members where user_id = auth.uid() and role = 'owner'
+  loop
+    select user_id into heir from public.group_members
+    where group_id = owned and user_id <> auth.uid()
+    order by joined_at
+    limit 1;
+
+    if heir is null then
+      delete from public.groups where id = owned;
+    else
+      update public.group_members set role = 'owner' where group_id = owned and user_id = heir;
+    end if;
+  end loop;
+
+  delete from auth.users where id = auth.uid();
 end;
 $$;
 
@@ -167,8 +241,20 @@ grant execute on function
   private.can_see_history(uuid, timestamptz)
 to authenticated;
 
-revoke execute on function public.create_group(text, text), public.join_group(text, text) from public, anon;
-grant execute on function public.create_group(text, text), public.join_group(text, text) to authenticated;
+revoke execute on function
+  public.create_group(text, text),
+  public.join_group(text, text),
+  public.regenerate_invite_code(uuid),
+  public.remove_member(uuid, uuid),
+  public.delete_account()
+from public, anon;
+grant execute on function
+  public.create_group(text, text),
+  public.join_group(text, text),
+  public.regenerate_invite_code(uuid),
+  public.remove_member(uuid, uuid),
+  public.delete_account()
+to authenticated;
 
 alter table public.groups enable row level security;
 alter table public.group_members enable row level security;
@@ -197,9 +283,9 @@ for select to authenticated using (private.is_member(group_id));
 create policy "member renames self" on public.group_members
 for update to authenticated
 using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy "member leaves or owner removes" on public.group_members
+create policy "member leaves" on public.group_members
 for delete to authenticated
-using (role <> 'owner' and (user_id = (select auth.uid()) or private.is_owner(group_id)));
+using (role <> 'owner' and user_id = (select auth.uid()));
 
 create policy "circle reads location" on public.last_locations
 for select to authenticated
