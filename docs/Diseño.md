@@ -26,7 +26,8 @@ Una K cuyo brazo superior es un punto: una persona en el mapa. El punto es rojo 
 
 - `src/components/Logo.tsx` lo dibuja dentro de la app.
 - `assets/icon-*.png` son las capas del icono de Android; `icon-monochrome.png` es la de los iconos temáticos.
-- El icono del teléfono cambia con el tema al salir de la app (`useAppIcon.ts`). Algunos móviles tardan unos segundos.
+- Al elegir un tema, la app pregunta si se cambia también el icono del teléfono. Android la cierra al hacerlo, así que nunca se cambia solo.
+- El cono azul del mapa indica hacia dónde apunta el teléfono. Usa la brújula, no el GPS, y solo con el mapa a la vista.
 
 ## Personas
 

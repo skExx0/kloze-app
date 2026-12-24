@@ -19,4 +19,8 @@ tags:
 | Estilo de mapa incluido en la app | Permite colores propios por tema sin cambiar de proveedor |
 | Notificación fija también en Equilibrado | Sin ella no se cumplen los 90 segundos con la app cerrada, y deja claro que se está compartiendo |
 | Zonas sin notificaciones push | Exigirían Firebase, de Google |
+| Historial de 1 día por defecto | Lo que no se guarda no se puede filtrar, y ocupa menos en el plan gratuito |
+| El recorrido se corta si faltan datos | Tras más de 15 minutos y 1 km sin puntos no se dibuja una línea: sería inventar el camino |
 | Permisos de superposición y almacenamiento bloqueados | La app no los usa |
+| El icono solo cambia si se confirma | Android cierra la app al cambiarlo; hacerlo solo la cerraba al dar permisos |
+| El cono de dirección solo se ve en uno mismo | Compartirlo exigiría enviar datos continuamente |

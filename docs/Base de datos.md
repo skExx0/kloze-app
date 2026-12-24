@@ -15,6 +15,7 @@ erDiagram
     users ||--o{ group_members : pertenece
     users ||--o| last_locations : comparte
     users ||--o{ location_history : registra
+    users ||--o| user_settings : elige
     safe_zones |o--o{ location_history : "entrada y salida"
 ```
 
@@ -29,6 +30,7 @@ erDiagram
 | `join_requests` | Quien la envía y quien administra | Se crea al unirse; ambos pueden descartarla |
 | `safe_zones` | Miembros | Miembros |
 | `location_history` | Uno mismo y sus círculos, desde que ambos están en él y si comparte la exacta | Solo uno mismo (añadir y borrar) |
+| `user_settings` | Solo uno mismo | Solo uno mismo |
 
 Sin iniciar sesión no se accede a nada.
 
@@ -46,7 +48,7 @@ Sin iniciar sesión no se accede a nada.
 
 ## Mantenimiento
 
-`pg_cron` borra cada día a las 03:17 UTC el historial de más de 30 días.
+`pg_cron` borra cada hora el historial más antiguo que los días que ha elegido cada persona en `user_settings` (1 si no ha elegido).
 
 ## Comprobado el 22-12-2026
 

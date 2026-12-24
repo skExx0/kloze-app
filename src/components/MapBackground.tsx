@@ -1,8 +1,9 @@
-import { Camera, Map, UserLocation, type CameraRef } from '@maplibre/maplibre-react-native';
+import { Camera, Map, type CameraRef } from '@maplibre/maplibre-react-native';
 import type { ReactNode, RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
+import { UserPuck } from './UserPuck';
 
 interface Props {
   cameraRef: RefObject<CameraRef | null>;
@@ -35,7 +36,7 @@ export function MapBackground({
         compass={false}
       >
         <Camera ref={cameraRef} initialViewState={{ center: [-3.7038, 40.4168], zoom: 5 }} />
-        {showUserLocation && <UserLocation minDisplacement={3} />}
+        {showUserLocation && <UserPuck />}
         {children}
       </Map>
       <View pointerEvents="none" style={styles.surfaceCover} />

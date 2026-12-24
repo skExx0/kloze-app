@@ -11,4 +11,4 @@ tags:
 
 La app usa el icono por defecto.
 
-**Solución:** logo de la K con un punto de color. El icono cambia con el tema al salir de la app.
+**Solución:** logo de la K con un punto de color. El icono puede cambiar con el tema, si se confirma en Ajustes (ver [[La app se cerraba al dar permisos]]).

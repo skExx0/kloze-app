@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAppActive } from './src/hooks/useAppActive';
-import { useAppIcon } from './src/hooks/useAppIcon';
 import { useAppLock } from './src/hooks/useAppLock';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -18,7 +17,6 @@ function Root() {
   const { theme } = useTheme();
   const appActive = useAppActive();
   const lock = useAppLock(appActive);
-  useAppIcon(theme.name, appActive);
   const [userId, setUserId] = useState<string | null>();
 
   useEffect(() => onUserChange(setUserId), []);

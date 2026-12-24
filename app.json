@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kloze",
     "slug": "kloze",
-    "version": "0.4.1",
+    "version": "0.5.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
@@ -22,7 +22,7 @@
         "backgroundColor": "#ffffff",
         "monochromeImage": "./assets/icon-monochrome.png"
       },
-      "versionCode": 5
+      "versionCode": 7
     },
     "ios": {
       "bundleIdentifier": "io.github.skexx0.kloze"

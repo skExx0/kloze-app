@@ -9,13 +9,21 @@ interface Props {
   title: string;
   height: number;
   bottomSpace: number;
+  openAt?: number;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function BottomPanel({ title, height, bottomSpace, onClose, children }: Props) {
+export function BottomPanel({
+  title,
+  height,
+  bottomSpace,
+  openAt = 0.28,
+  onClose,
+  children,
+}: Props) {
   const { theme } = useTheme();
-  const half = height * 0.28;
+  const half = height * openAt;
   const snapPoints = [0, half, height];
 
   const translateY = useRef(new Animated.Value(half)).current;

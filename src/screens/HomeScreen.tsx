@@ -11,6 +11,7 @@ import { MapBackground } from '../components/MapBackground';
 import { MapCircles } from '../components/MapCircles';
 import { MemberCard } from '../components/MemberCard';
 import { MemberMarkers } from '../components/MemberMarkers';
+import { RouteLine } from '../components/RouteLine';
 import { TAB_BAR_SPACE, TabBar } from '../components/TabBar';
 import { Text } from '../components/Text';
 import { ZoneEditor } from '../components/ZoneEditor';
@@ -18,6 +19,7 @@ import { useAction } from '../hooks/useAction';
 import { useAppActive } from '../hooks/useAppActive';
 import { useCircleLocations } from '../hooks/useCircleLocations';
 import { useCircles } from '../hooks/useCircles';
+import { useHistory } from '../hooks/useHistory';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { useLocationSharing } from '../hooks/useLocationSharing';
 import { useNewMembers } from '../hooks/useNewMembers';
@@ -29,6 +31,7 @@ import { createZone } from '../services/zones';
 import { TABS, type TabId } from '../tabs';
 import { useTheme } from '../theme/ThemeProvider';
 import { CirclePanel } from './CirclePanel';
+import { HistoryPanel } from './HistoryPanel';
 import { PermissionsScreen } from './PermissionsScreen';
 import { SettingsPanel } from './SettingsPanel';
 import { ZonesPanel } from './ZonesPanel';
@@ -36,10 +39,9 @@ import { ZonesPanel } from './ZonesPanel';
 const DEFAULT_CENTER: [number, number] = [-3.7038, 40.4168];
 const DEFAULT_RADIUS = 200;
 const APPROXIMATE_RADIUS = 700;
-
-const PLACEHOLDERS: Partial<Record<TabId, string>> = {
-  history: 'El historial de ubicaciones llegará en el hito 4.',
-};
+const MIN_ROUTE_SPAN = 0.004;
+const PANEL_COVER = 1.8;
+const HISTORY_PANEL_OPEN_AT = 0.45;
 
 interface Props {
   userId: string;
@@ -82,6 +84,7 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
     showActivity: tab === 'zones',
   });
   useSharingReminder(userId, circles.state?.circles, paused === false, () => setTab('circle'));
+  const history = useHistory(userId, appActive && tab === 'history');
   const keyboardHeight = useKeyboardHeight();
   const [center, setCenter] = useState(DEFAULT_CENTER);
   const [draftRadius, setDraftRadius] = useState<number | null>(null);
@@ -142,6 +145,26 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
     return () => subscription.remove();
   }, [tab, draftRadius]);
 
+  useEffect(() => {
+    const points = history.route.segments.flat();
+    if (tab !== 'history' || points.length === 0) return;
+    const lats = points.map(({ lat }) => lat);
+    const lngs = points.map(({ lng }) => lng);
+    const north = Math.max(...lats);
+    const south = Math.min(...lats);
+    const height = Math.max(north - south, MIN_ROUTE_SPAN);
+    const margin = Math.max(Math.max(...lngs) - Math.min(...lngs), MIN_ROUTE_SPAN) * 0.15;
+    cameraRef.current?.fitBounds(
+      [
+        Math.min(...lngs) - margin,
+        south - height * PANEL_COVER,
+        Math.max(...lngs) + margin,
+        north + height * 0.35,
+      ],
+      { duration: 800 },
+    );
+  }, [tab, history.route]);
+
   const closePermissions = () => {
     setOnboardingDone();
     setShowPermissions(false);
@@ -175,12 +198,15 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
               : [{ id: 'draft', lng: center[0], lat: center[1], radius: draftRadius }]),
           ]}
         />
-        <MemberMarkers
-          selfId={userId}
-          members={members}
-          locations={locations}
-          onSelect={showMember}
-        />
+        <RouteLine route={tab === 'history' ? history.route : null} />
+        {tab !== 'history' && (
+          <MemberMarkers
+            selfId={userId}
+            members={members}
+            locations={locations}
+            onSelect={showMember}
+          />
+        )}
       </MapBackground>
 
       {tab === 'map' && draftRadius === null && (
@@ -273,6 +299,7 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
             }
             height={height - insets.top - 8}
             bottomSpace={bottomSpace}
+            openAt={tab === 'history' ? HISTORY_PANEL_OPEN_AT : undefined}
             onClose={() => setTab('map')}
           >
             {tab === 'zones' &&
@@ -311,8 +338,8 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
                 onOpenPermissions={() => setShowPermissions(true)}
               />
             )}
-            {PLACEHOLDERS[tab] && (
-              <Text style={{ color: theme.colors.textMuted }}>{PLACEHOLDERS[tab]}</Text>
+            {tab === 'history' && (
+              <HistoryPanel selfId={userId} members={members} zones={zones} history={history} />
             )}
           </BottomPanel>
         </View>

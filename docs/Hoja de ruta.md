@@ -38,7 +38,8 @@ tags:
 
 ## Hito 4: historial y beta
 
-- [ ] Historial: día actual por defecto, ampliable de 1 a 30 días
+- [x] Historial: día actual por defecto, ampliable de 1 a 30 días
+- [ ] [[Probar el historial en el teléfono]]
 - [x] [[Firma del APK de publicación]]
 - [ ] APK en GitHub Releases
 

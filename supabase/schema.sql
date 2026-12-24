@@ -104,6 +104,34 @@ create trigger last_locations_touch_updated_at
 before insert or update on public.last_locations
 for each row execute function private.touch_updated_at();
 
+create table public.user_settings (
+  user_id uuid primary key references auth.users on delete cascade,
+  history_days smallint not null default 1 check (history_days between 1 and 30)
+);
+
+create function private.purge_history(target_user uuid default null) returns void
+language sql security definer set search_path = ''
+as $$
+  delete from public.location_history h
+  using auth.users u
+  left join public.user_settings s on s.user_id = u.id
+  where h.user_id = u.id
+    and (target_user is null or h.user_id = target_user)
+    and h.recorded_at < now() - make_interval(days => coalesce(s.history_days, 1));
+$$;
+
+create function private.purge_on_settings_change() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  perform private.purge_history(new.user_id);
+  return new;
+end;
+$$;
+
+create trigger user_settings_purge after insert or update on public.user_settings
+for each row execute function private.purge_on_settings_change();
+
 create function private.copy_approximate_location() returns trigger
 language plpgsql security definer set search_path = ''
 as $$
@@ -412,11 +440,12 @@ alter table public.group_members enable row level security;
 alter table public.last_locations enable row level security;
 alter table public.approximate_locations enable row level security;
 alter table public.join_requests enable row level security;
+alter table public.user_settings enable row level security;
 alter table public.safe_zones enable row level security;
 alter table public.location_history enable row level security;
 
 revoke all on public.groups, public.group_members, public.last_locations, public.approximate_locations,
-  public.join_requests, public.safe_zones, public.location_history
+  public.join_requests, public.safe_zones, public.location_history, public.user_settings
 from anon, authenticated;
 
 grant select, delete, update (name, requires_approval) on public.groups to authenticated;
@@ -426,6 +455,7 @@ grant select on public.approximate_locations to authenticated;
 grant select, delete on public.join_requests to authenticated;
 grant select, insert, update, delete on public.safe_zones to authenticated;
 grant select, insert, delete on public.location_history to authenticated;
+grant select, insert, update on public.user_settings to authenticated;
 
 create policy "members read group" on public.groups
 for select to authenticated using (private.is_member(id));
@@ -473,10 +503,10 @@ for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "user deletes own history" on public.location_history
 for delete to authenticated using (user_id = (select auth.uid()));
 
+create policy "user manages own settings" on public.user_settings
+for all to authenticated
+using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
 alter publication supabase_realtime add table public.last_locations, public.approximate_locations;
 
-select cron.schedule(
-  'purge-location-history',
-  '17 3 * * *',
-  $$delete from public.location_history where recorded_at < now() - interval '30 days'$$
-);
+select cron.schedule('purge-location-history', '17 * * * *', 'select private.purge_history()');

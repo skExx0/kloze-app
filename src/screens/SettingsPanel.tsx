@@ -6,10 +6,11 @@ import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { Text } from '../components/Text';
 import { TrackingModePicker } from '../components/TrackingModePicker';
 import { useAction } from '../hooks/useAction';
+import { appIconMatches, setAppIcon } from '../services/appIcon';
 import { deleteAccount, signOut, signOutOthers } from '../services/auth';
 import { isScreenHidden, setScreenHidden } from '../services/screenPrivacy';
 import { useTheme } from '../theme/ThemeProvider';
-import { themes } from '../theme/themes';
+import { themes, type ThemeName } from '../theme/themes';
 
 interface Props {
   userId: string;
@@ -27,6 +28,19 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
   useEffect(() => {
     isScreenHidden().then(setHidden);
   }, []);
+
+  const chooseTheme = (name: ThemeName) => {
+    setTheme(name);
+    if (appIconMatches(name)) return;
+    Alert.alert(
+      'Cambiar también el icono',
+      'Para cambiar el icono del teléfono, Android cierra la app. Vuelve a abrirla después.',
+      [
+        { text: 'Solo los colores', style: 'cancel' },
+        { text: 'Cambiar icono', onPress: () => run(() => setAppIcon(name)) },
+      ],
+    );
+  };
 
   const closeOthers = () =>
     run(async () => {
@@ -54,7 +68,7 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
         {Object.values(themes).map(({ name, label, colors }) => (
           <Pressable
             key={name}
-            onPress={() => setTheme(name)}
+            onPress={() => chooseTheme(name)}
             accessibilityRole="radio"
             accessibilityState={{ checked: theme.name === name }}
             style={[
