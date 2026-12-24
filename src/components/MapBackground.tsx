@@ -1,4 +1,4 @@
-import { Camera, Map, NativeUserLocation, type CameraRef } from '@maplibre/maplibre-react-native';
+import { Camera, Map, UserLocation, type CameraRef } from '@maplibre/maplibre-react-native';
 import type { ReactNode, RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -9,6 +9,7 @@ interface Props {
   showUserLocation: boolean;
   ornamentBottom: number;
   onPress: () => void;
+  onCenterChange: (center: [number, number]) => void;
   children?: ReactNode;
 }
 
@@ -17,6 +18,7 @@ export function MapBackground({
   showUserLocation,
   ornamentBottom,
   onPress,
+  onCenterChange,
   children,
 }: Props) {
   const { theme } = useTheme();
@@ -28,11 +30,12 @@ export function MapBackground({
         mapStyle={theme.mapStyle}
         logo={false}
         onPress={onPress}
+        onRegionDidChange={({ nativeEvent }) => onCenterChange(nativeEvent.center)}
         attributionPosition={{ bottom: ornamentBottom, left: 12 }}
         compass={false}
       >
         <Camera ref={cameraRef} initialViewState={{ center: [-3.7038, 40.4168], zoom: 5 }} />
-        {showUserLocation && <NativeUserLocation />}
+        {showUserLocation && <UserLocation minDisplacement={3} />}
         {children}
       </Map>
       <View pointerEvents="none" style={styles.surfaceCover} />

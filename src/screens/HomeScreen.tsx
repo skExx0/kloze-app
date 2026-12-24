@@ -8,26 +8,36 @@ import { BottomPanel } from '../components/BottomPanel';
 import { Button } from '../components/Button';
 import { Glass } from '../components/Glass';
 import { MapBackground } from '../components/MapBackground';
+import { MapCircles } from '../components/MapCircles';
 import { MemberCard } from '../components/MemberCard';
 import { MemberMarkers } from '../components/MemberMarkers';
 import { TAB_BAR_SPACE, TabBar } from '../components/TabBar';
 import { Text } from '../components/Text';
+import { ZoneEditor } from '../components/ZoneEditor';
 import { useAction } from '../hooks/useAction';
 import { useAppActive } from '../hooks/useAppActive';
 import { useCircleLocations } from '../hooks/useCircleLocations';
 import { useCircles } from '../hooks/useCircles';
+import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { useLocationSharing } from '../hooks/useLocationSharing';
 import { useNewMembers } from '../hooks/useNewMembers';
+import { useSharingReminder } from '../hooks/useSharingReminder';
+import { useZones } from '../hooks/useZones';
 import { getCurrentLngLat } from '../services/locations';
 import { getPermissionStatus, isOnboardingDone, setOnboardingDone } from '../services/permissions';
+import { createZone } from '../services/zones';
 import { TABS, type TabId } from '../tabs';
 import { useTheme } from '../theme/ThemeProvider';
 import { CirclePanel } from './CirclePanel';
 import { PermissionsScreen } from './PermissionsScreen';
 import { SettingsPanel } from './SettingsPanel';
+import { ZonesPanel } from './ZonesPanel';
+
+const DEFAULT_CENTER: [number, number] = [-3.7038, 40.4168];
+const DEFAULT_RADIUS = 200;
+const APPROXIMATE_RADIUS = 700;
 
 const PLACEHOLDERS: Partial<Record<TabId, string>> = {
-  zones: 'Las zonas seguras llegarán en el hito 3.',
   history: 'El historial de ubicaciones llegará en el hito 4.',
 };
 
@@ -49,16 +59,32 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
   const [hasLocation, setHasLocation] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const showsCircle = appActive && (tab === 'map' || tab === 'circle');
+  const showsCircle = appActive && tab !== 'settings' && tab !== 'history';
   const circles = useCircles(userId, showsCircle);
   const active = circles.state?.active;
   const members = circles.state?.members ?? [];
-  const locations = useCircleLocations(active?.id, members, {
+  const locations = useCircleLocations(userId, active?.id, members, {
     live: tab === 'map',
     visible: showsCircle,
   });
   useNewMembers(userId, active, members);
-  const { paused, togglePaused } = useLocationSharing(userId, appActive && hasLocation && !!active);
+  const { paused, togglePaused } = useLocationSharing(userId, {
+    active: appActive,
+    hasLocation,
+    inCircle: circles.state ? !!active : null,
+  });
+  const {
+    zones,
+    activity,
+    reload: reloadZones,
+  } = useZones(circles.state?.circles, active?.id, {
+    enabled: showsCircle,
+    showActivity: tab === 'zones',
+  });
+  useSharingReminder(userId, circles.state?.circles, paused === false, () => setTab('circle'));
+  const keyboardHeight = useKeyboardHeight();
+  const [center, setCenter] = useState(DEFAULT_CENTER);
+  const [draftRadius, setDraftRadius] = useState<number | null>(null);
 
   const selectedIndex = members.findIndex((member) => member.userId === selectedId);
   const selectedLocation = selectedId ? locations[selectedId] : undefined;
@@ -69,6 +95,22 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
     setTab('map');
     setSelectedId(memberId === userId ? null : memberId);
     cameraRef.current?.flyTo({ center: [location.lng, location.lat], zoom: 15, duration: 800 });
+  };
+
+  const addZone = () => {
+    setSelectedId(null);
+    setTab('map');
+    setDraftRadius(DEFAULT_RADIUS);
+    centerOnUser();
+  };
+
+  const saveZone = async (name: string) => {
+    if (!active || draftRadius === null) return;
+    const [lng, lat] = center;
+    await createZone({ circleId: active.id, name, lat, lng, radius: draftRadius });
+    setDraftRadius(null);
+    setTab('zones');
+    await reloadZones().catch(() => {});
   };
 
   const bottomSpace = TAB_BAR_SPACE + insets.bottom;
@@ -91,13 +133,14 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
   }, [hasLocation]);
 
   useEffect(() => {
-    if (tab === 'map') return;
+    if (tab === 'map' && draftRadius === null) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      setTab('map');
+      setDraftRadius(null);
+      setTab(draftRadius === null ? 'map' : 'zones');
       return true;
     });
     return () => subscription.remove();
-  }, [tab]);
+  }, [tab, draftRadius]);
 
   const closePermissions = () => {
     setOnboardingDone();
@@ -108,10 +151,30 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
     <View style={styles.root}>
       <MapBackground
         cameraRef={cameraRef}
-        showUserLocation={hasLocation}
+        showUserLocation={hasLocation && appActive && tab === 'map'}
         ornamentBottom={bottomSpace + 8}
         onPress={() => setSelectedId(null)}
+        onCenterChange={setCenter}
       >
+        <MapCircles
+          id="approximate"
+          color={theme.colors.accent}
+          circles={Object.values(locations).flatMap(({ user_id, lat, lng, approximate }) =>
+            approximate && lat !== null && lng !== null
+              ? [{ id: user_id, lat, lng, radius: APPROXIMATE_RADIUS }]
+              : [],
+          )}
+        />
+        <MapCircles
+          id="zones"
+          color={theme.colors.logoDot}
+          circles={[
+            ...zones,
+            ...(draftRadius === null
+              ? []
+              : [{ id: 'draft', lng: center[0], lat: center[1], radius: draftRadius }]),
+          ]}
+        />
         <MemberMarkers
           selfId={userId}
           members={members}
@@ -120,7 +183,7 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
         />
       </MapBackground>
 
-      {tab === 'map' && (
+      {tab === 'map' && draftRadius === null && (
         <View style={[styles.top, { top: insets.top + 12 }]} pointerEvents="box-none">
           {circles.state && (
             <Glass radius={24} style={styles.circle}>
@@ -161,16 +224,45 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
         </View>
       )}
 
-      {tab === 'map' && !selectedId && hasLocation && active && paused !== null && (
-        <View style={[styles.pause, { bottom: bottomSpace + 16 }]} pointerEvents="box-none">
-          <Button
-            label={paused ? 'Volver a aparecer' : 'Desaparecer un rato'}
-            icon={paused ? 'eye' : 'eye-off'}
-            disabled={busy}
-            onPress={() => run(togglePaused)}
-          />
-        </View>
+      {draftRadius !== null && (
+        <>
+          <View style={styles.crosshair} pointerEvents="none">
+            <Ionicons name="add" size={36} color={theme.colors.text} />
+          </View>
+          <View
+            style={[
+              styles.memberCard,
+              { bottom: Math.max(keyboardHeight + 12, insets.bottom + 12) },
+            ]}
+          >
+            <ZoneEditor
+              radius={draftRadius}
+              onRadiusChange={setDraftRadius}
+              onSave={saveZone}
+              onCancel={() => {
+                setDraftRadius(null);
+                setTab('zones');
+              }}
+            />
+          </View>
+        </>
       )}
+
+      {tab === 'map' &&
+        draftRadius === null &&
+        !selectedId &&
+        hasLocation &&
+        active &&
+        paused !== null && (
+          <View style={[styles.pause, { bottom: bottomSpace + 16 }]} pointerEvents="box-none">
+            <Button
+              label={paused ? 'Volver a aparecer' : 'Desaparecer un rato'}
+              icon={paused ? 'eye' : 'eye-off'}
+              disabled={busy}
+              onPress={() => run(togglePaused)}
+            />
+          </View>
+        )}
 
       {tab !== 'map' && (
         <View style={styles.panelArea} pointerEvents="box-none">
@@ -183,6 +275,26 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
             bottomSpace={bottomSpace}
             onClose={() => setTab('map')}
           >
+            {tab === 'zones' &&
+              (active ? (
+                <ZonesPanel
+                  selfId={userId}
+                  members={members}
+                  locations={locations}
+                  zones={zones}
+                  activity={activity}
+                  onAdd={addZone}
+                  onOpen={(zone) => {
+                    setTab('map');
+                    cameraRef.current?.flyTo({ center: [zone.lng, zone.lat], zoom: 15 });
+                  }}
+                  onChanged={reloadZones}
+                />
+              ) : (
+                <Text style={{ color: theme.colors.textMuted }}>
+                  Primero únete a un círculo o crea uno.
+                </Text>
+              ))}
             {tab === 'circle' && (
               <CirclePanel
                 userId={userId}
@@ -206,7 +318,9 @@ export function HomeScreen({ userId, lockEnabled, onToggleLock }: Props) {
         </View>
       )}
 
-      <TabBar active={tab} bottomInset={insets.bottom} onChange={setTab} />
+      {draftRadius === null && (
+        <TabBar active={tab} bottomInset={insets.bottom} onChange={setTab} />
+      )}
 
       {showPermissions && <PermissionsScreen onClose={closePermissions} />}
     </View>
@@ -229,6 +343,11 @@ const styles = StyleSheet.create({
   circleName: { fontSize: 19, fontWeight: '800' },
   locate: { width: 48, height: 48, marginLeft: 'auto' },
   locatePress: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  crosshair: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   memberCard: { position: 'absolute', left: 12, right: 12 },
   pause: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
 });

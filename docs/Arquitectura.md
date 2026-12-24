@@ -34,10 +34,11 @@ tags:
 
 ## Envío de la ubicación
 
-- En el Hito 2 solo se envía con la app abierta y dentro de un círculo.
-- Todas las escrituras pasan por una cola: al pausar, los envíos pendientes se descartan y la pausa se guarda la última.
+- `tracking.ts` registra las tareas de Android y `sharing.ts` escribe en Supabase. Las tareas se definen al arrancar, desde `index.ts`.
+- El estado de «compartiendo» se guarda en el teléfono, porque Android puede despertar a la app sin interfaz.
+- Las operaciones de arrancar, pausar y cambiar de perfil van de una en una (`exclusive`), para que un arranque no pueda deshacer una pausa.
 - Si no se sabe si la ubicación está en pausa (sin conexión al abrir), no se envía nada.
-- Cerrar sesión borra la última ubicación.
+- Los avisos de zona sin conexión se guardan y se mandan con la siguiente ubicación.
 
 ## Perfiles de rastreo
 
@@ -47,4 +48,10 @@ tags:
 | `balanced` (por defecto) | Balanceada | 40 m | 90 s |
 | `realtime` | Alta | 10 m | 10 s |
 
-`realtime` vuelve a `balanced` tras 1 hora o con la batería por debajo del 15 %.
+`balanced` y `realtime` llevan notificación fija: sin ella, Android limita la ubicación en segundo plano a unas pocas veces por hora. `eco` no la lleva y puede retrasarse bastante.
+
+`realtime` vuelve a `balanced` tras 1 hora o con la batería por debajo del 15 %. Su distancia de 10 m se filtra en la app, porque si Android no despierta a la app al estar quieto, no podría caducar.
+
+## Zonas
+
+El propio teléfono detecta la entrada y la salida, y lo anota en `location_history`. La primera lectura de una zona no se anota: solo sirve para saber de dónde se parte. No hay notificaciones push; la actividad del día se ve en la pestaña Zonas.

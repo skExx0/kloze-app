@@ -1,7 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { listCircles, listMembers, type Circle, type Member } from '../services/circles';
+import {
+  countOwnRequests,
+  listCircles,
+  listMembers,
+  listRequests,
+  type Circle,
+  type JoinRequest,
+  type Member,
+} from '../services/circles';
 
 const STORAGE_KEY = 'active-circle';
 const RETRY_DELAY = 15_000;
@@ -10,6 +18,8 @@ interface State {
   circles: Circle[];
   active: Circle | null;
   members: Member[];
+  requests: JoinRequest[];
+  pendingCount: number;
 }
 
 export function useCircles(userId: string, enabled: boolean) {
@@ -24,9 +34,13 @@ export function useCircles(userId: string, enabled: boolean) {
       const activeId = await AsyncStorage.getItem(STORAGE_KEY);
       const circles = await listCircles(userId);
       const active = circles.find(({ id }) => id === activeId) ?? circles[0] ?? null;
-      const members = active ? await listMembers(active.id) : [];
+      const [members, requests, pendingCount] = await Promise.all([
+        active ? listMembers(active.id) : [],
+        active?.isOwner ? listRequests(active.id) : [],
+        countOwnRequests(userId),
+      ]);
       if (request !== lastRequest.current) return;
-      setState({ circles, active, members });
+      setState({ circles, active, members, requests, pendingCount });
       setFailed(false);
     },
     [userId],

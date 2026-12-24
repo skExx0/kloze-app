@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '../components/Button';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { Text } from '../components/Text';
+import { TrackingModePicker } from '../components/TrackingModePicker';
 import { useAction } from '../hooks/useAction';
-import { deleteAccount, signOut } from '../services/auth';
+import { deleteAccount, signOut, signOutOthers } from '../services/auth';
+import { isScreenHidden, setScreenHidden } from '../services/screenPrivacy';
 import { useTheme } from '../theme/ThemeProvider';
 import { themes } from '../theme/themes';
 
@@ -20,6 +22,20 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
   const { theme, setTheme } = useTheme();
   const { busy, run } = useAction();
   const [changingPassword, setChangingPassword] = useState(false);
+  const [screenHidden, setHidden] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    isScreenHidden().then(setHidden);
+  }, []);
+
+  const closeOthers = () =>
+    run(async () => {
+      await signOutOthers();
+      Alert.alert(
+        'Sesiones cerradas',
+        'Tus otros dispositivos dejarán de tener acceso en una hora como mucho.',
+      );
+    });
 
   const confirmDelete = () =>
     Alert.alert(
@@ -54,6 +70,8 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
           </Pressable>
         ))}
       </View>
+      <Text style={[styles.heading, { color: theme.colors.textMuted }]}>Rastreo</Text>
+      <TrackingModePicker />
       <Text style={[styles.heading, { color: theme.colors.textMuted }]}>Privacidad</Text>
       <Button
         label="Permisos de ubicación y batería"
@@ -67,6 +85,18 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
         disabled={busy}
         onPress={() => run(onToggleLock)}
       />
+      <Button
+        label={screenHidden ? 'Permitir capturas de pantalla' : 'Bloquear capturas de pantalla'}
+        icon={screenHidden ? 'eye' : 'eye-off'}
+        variant="secondary"
+        disabled={busy || screenHidden === null}
+        onPress={() =>
+          run(async () => {
+            await setScreenHidden(!screenHidden);
+            setHidden(!screenHidden);
+          })
+        }
+      />
       <Text style={[styles.heading, { color: theme.colors.textMuted }]}>Cuenta</Text>
       {changingPassword ? (
         <ChangePasswordForm onDone={() => setChangingPassword(false)} />
@@ -78,6 +108,13 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
           onPress={() => setChangingPassword(true)}
         />
       )}
+      <Button
+        label="Cerrar sesión en otros móviles"
+        icon="phone-portrait"
+        variant="secondary"
+        disabled={busy}
+        onPress={closeOthers}
+      />
       <Text style={{ color: theme.colors.textMuted }}>
         Al cerrar sesión se borra tu última ubicación.
       </Text>

@@ -1,5 +1,5 @@
-import { stopSharing } from './locations';
 import { supabase } from './supabase';
+import { forgetDevice, leaveSharing } from './tracking';
 
 export function onUserChange(callback: (userId: string | null) => void) {
   const { data } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -33,17 +33,24 @@ export async function changePassword(email: string, current: string, next: strin
   await signIn(email, current);
   const { error } = await supabase.auth.updateUser({ password: next });
   if (error) throw error;
-  await supabase.auth.signOut({ scope: 'others' });
+  await signOutOthers();
+}
+
+export async function signOutOthers() {
+  const { error } = await supabase.auth.signOut({ scope: 'others' });
+  if (error) throw error;
 }
 
 export async function deleteAccount() {
   const { error } = await supabase.rpc('delete_account');
   if (error) throw error;
+  await forgetDevice();
   await supabase.auth.signOut({ scope: 'local' });
 }
 
 export async function signOut(userId: string) {
-  await stopSharing(userId);
+  await leaveSharing(userId);
+  await forgetDevice();
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
 }

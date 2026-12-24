@@ -6,20 +6,30 @@ import { fetchLocations, subscribeToCircle, type MemberLocation } from '../servi
 export type LocationsByUser = Record<string, MemberLocation>;
 
 export function useCircleLocations(
+  selfId: string,
   circleId: string | undefined,
   members: Member[],
   { live, visible }: { live: boolean; visible: boolean },
 ) {
   const [locations, setLocations] = useState<LocationsByUser>({});
-  const memberIds = members.map(({ userId }) => userId).join(',');
+  const idsWhere = (keep: (member: Member) => boolean) =>
+    members
+      .filter(keep)
+      .map(({ userId }) => userId)
+      .join(',');
+  const exactIds = idsWhere(({ userId, sharesExact }) => sharesExact || userId === selfId);
+  const approximateIds = idsWhere(({ userId, sharesExact }) => !sharesExact && userId !== selfId);
 
   useEffect(() => {
-    if (!circleId || !memberIds || !visible) return;
-    const userIds = memberIds.split(',');
+    if (!circleId || !(exactIds || approximateIds) || !visible) return;
+    const source = {
+      exact: exactIds ? exactIds.split(',') : [],
+      approximate: approximateIds ? approximateIds.split(',') : [],
+    };
     let cancelled = false;
 
     const refresh = () =>
-      fetchLocations(userIds)
+      fetchLocations(source)
         .then((rows) => {
           if (!cancelled) setLocations(Object.fromEntries(rows.map((row) => [row.user_id, row])));
         })
@@ -29,7 +39,7 @@ export function useCircleLocations(
     const unsubscribe = live
       ? subscribeToCircle(
           circleId,
-          userIds,
+          source,
           (row) => setLocations((current) => ({ ...current, [row.user_id]: row })),
           refresh,
         )
@@ -39,7 +49,7 @@ export function useCircleLocations(
       cancelled = true;
       unsubscribe?.();
     };
-  }, [circleId, memberIds, live, visible]);
+  }, [circleId, exactIds, approximateIds, live, visible]);
 
   return locations;
 }

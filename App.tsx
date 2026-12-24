@@ -10,6 +10,8 @@ import { AuthScreen } from './src/screens/AuthScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { LockScreen } from './src/screens/LockScreen';
 import { onUserChange, setAutoRefresh } from './src/services/auth';
+import { applyScreenPrivacy } from './src/services/screenPrivacy';
+import { forgetDevice } from './src/services/tracking';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
 function Root() {
@@ -20,6 +22,14 @@ function Root() {
   const [userId, setUserId] = useState<string | null>();
 
   useEffect(() => onUserChange(setUserId), []);
+
+  useEffect(() => {
+    applyScreenPrivacy().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (userId === null) forgetDevice().catch(() => {});
+  }, [userId]);
 
   useEffect(() => setAutoRefresh(appActive), [appActive]);
 

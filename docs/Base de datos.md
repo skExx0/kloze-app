@@ -24,16 +24,19 @@ erDiagram
 | --- | --- | --- |
 | `groups` | Miembros | El propietario cambia el nombre o borra |
 | `group_members` | Miembros del mismo círculo | Cada uno cambia su nombre o se va |
-| `last_locations` | Uno mismo y sus círculos | Solo uno mismo |
+| `last_locations` | Uno mismo y los círculos donde comparte la ubicación exacta | Solo uno mismo |
+| `approximate_locations` | Uno mismo y sus círculos | Nadie: la rellena un disparador |
+| `join_requests` | Quien la envía y quien administra | Se crea al unirse; ambos pueden descartarla |
 | `safe_zones` | Miembros | Miembros |
-| `location_history` | Uno mismo y sus círculos, desde que ambos están en él | Solo uno mismo (añadir y borrar) |
+| `location_history` | Uno mismo y sus círculos, desde que ambos están en él y si comparte la exacta | Solo uno mismo (añadir y borrar) |
 
 Sin iniciar sesión no se accede a nada.
 
 ## Funciones para la app
 
 - `create_group(group_name, member_name)` crea el círculo y añade a quien lo crea como propietario.
-- `join_group(code, member_name)` une por código. Si no existe, devuelve un resultado vacío; con demasiados fallos, `too_many_attempts`.
+- `join_group(code, member_name)` une por código. Devuelve `status`: `joined`, `pending` o `invalid`. Con demasiados fallos, `too_many_attempts`.
+- `approve_request(target_group, target_user)` aprueba una solicitud. Solo quien administra.
 - `remove_member(target_group, target_user)` expulsa y cambia el código. Solo quien administra.
 - `regenerate_invite_code(target_group)` cambia el código. Solo quien administra.
 - `delete_account()` borra la cuenta de quien la llama.

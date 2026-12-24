@@ -17,4 +17,6 @@ tags:
 | Radio de zona entre 100 y 5000 m | Por debajo de 100 m el geofencing de Android es poco fiable |
 | Tercer tema (Morado) en la v1 | El plan inicial era solo Oscuro y Claro; añadirlo solo supone otra paleta |
 | Estilo de mapa incluido en la app | Permite colores propios por tema sin cambiar de proveedor |
+| Notificación fija también en Equilibrado | Sin ella no se cumplen los 90 segundos con la app cerrada, y deja claro que se está compartiendo |
+| Zonas sin notificaciones push | Exigirían Firebase, de Google |
 | Permisos de superposición y almacenamiento bloqueados | La app no los usa |

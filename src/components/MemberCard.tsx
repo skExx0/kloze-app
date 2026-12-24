@@ -37,6 +37,7 @@ export function MemberCard({ name, index, location, onClose }: Props) {
             {name}
           </Text>
           <Text style={muted}>{memberStatus(location)}</Text>
+          {location.approximate && <Text style={muted}>Ubicación aproximada</Text>}
           {battery !== null && (
             <Text style={muted}>
               Batería al {battery} %{is_charging && ', cargando'}
@@ -52,12 +53,14 @@ export function MemberCard({ name, index, location, onClose }: Props) {
           <Ionicons name="close" size={26} color={theme.colors.textMuted} />
         </Pressable>
       </View>
-      <Button
-        label="Cómo llegar"
-        icon="navigate"
-        disabled={busy}
-        onPress={() => run(openDirections)}
-      />
+      {!location.approximate && (
+        <Button
+          label="Cómo llegar"
+          icon="navigate"
+          disabled={busy}
+          onPress={() => run(openDirections)}
+        />
+      )}
     </Glass>
   );
 }

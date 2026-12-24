@@ -13,7 +13,7 @@ tags:
 - [x] Temas Oscuro y Claro
 - [x] Pantalla previa de permisos de ubicación y batería
 - [x] APK de prueba compilado
-- [ ] [[Probar el APK en un teléfono]]
+- [x] [[Probar el APK en un teléfono]]
 
 ## Hito 2: cuentas y círculos
 
@@ -23,7 +23,7 @@ tags:
 - [x] Marcadores con estado y batería
 - [x] Realtime solo con `Mapa` en primer plano
 - [x] Pausar ubicación (modo fantasma)
-- [ ] [[Probar el Hito 2 con dos teléfonos]]
+- [x] [[Probar el Hito 2 con dos teléfonos]]
 
 ## Diseño
 
@@ -31,14 +31,15 @@ tags:
 
 ## Hito 3: rastreo
 
-- [ ] `TRACKING_PRESETS`
-- [ ] Foreground Service con notificación persistente
-- [ ] Zonas seguras con geofencing nativo
+- [x] `TRACKING_PRESETS`
+- [x] Foreground Service con notificación persistente
+- [x] Zonas seguras con geofencing nativo
+- [ ] [[Probar el Hito 3 en la calle]]
 
 ## Hito 4: historial y beta
 
 - [ ] Historial: día actual por defecto, ampliable de 1 a 30 días
-- [ ] [[Firma del APK de publicación]]
+- [x] [[Firma del APK de publicación]]
 - [ ] APK en GitHub Releases
 
 ## Fuera de la v1

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kloze",
     "slug": "kloze",
-    "version": "0.2.0",
+    "version": "0.4.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
@@ -14,14 +14,15 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon-white.png",
         "backgroundColor": "#ffffff",
         "monochromeImage": "./assets/icon-monochrome.png"
       },
-      "versionCode": 2
+      "versionCode": 5
     },
     "ios": {
       "bundleIdentifier": "io.github.skexx0.kloze"
@@ -84,7 +85,9 @@
         {
           "isAndroidBackgroundLocationEnabled": true,
           "locationWhenInUsePermission": "Kloze usa tu ubicación para mostrarte en el mapa de tu círculo.",
-          "locationAlwaysAndWhenInUsePermission": "Kloze usa tu ubicación en segundo plano para compartirla con tu círculo."
+          "locationAlwaysAndWhenInUsePermission": "Kloze usa tu ubicación en segundo plano para compartirla con tu círculo.",
+          "isAndroidForegroundServiceEnabled": true,
+          "androidForegroundServiceIcon": "./assets/icon-notification.png"
         }
       ],
       [
@@ -115,7 +118,8 @@
             }
           }
         ]
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
     "icon": "./assets/icon.png"
   }

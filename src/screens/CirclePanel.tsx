@@ -6,14 +6,19 @@ import { Avatar } from '../components/Avatar';
 import { Button } from '../components/Button';
 import { CircleForm } from '../components/CircleForm';
 import { memberStatus } from '../components/memberStatus';
+import { OptionRow } from '../components/OptionRow';
 import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import type { LocationsByUser } from '../hooks/useCircleLocations';
 import type { useCircles } from '../hooks/useCircles';
 import {
+  approveRequest,
   leaveCircle,
   regenerateInviteCode,
+  rejectRequest,
   removeMember,
+  setRequiresApproval,
+  setSharesExact,
   type Circle,
   type Member,
 } from '../services/circles';
@@ -45,21 +50,38 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
     );
   }
 
-  const { active, members } = state;
+  const { active, members, requests, pendingCount } = state;
 
-  const finishForm = async (circleId: string) => {
-    await reload(circleId);
+  const finishForm = async (circleId: string | null) => {
+    await reload(circleId ?? undefined);
     setAdding(false);
   };
+
+  const pendingNotice = pendingCount > 0 && (
+    <Text style={muted}>
+      {pendingCount === 1
+        ? 'Tienes una solicitud esperando aprobación.'
+        : `Tienes ${pendingCount} solicitudes esperando aprobación.`}
+    </Text>
+  );
 
   if (!active) {
     return (
       <>
+        {pendingNotice}
         <Text style={muted}>Únete a un círculo con un código o crea el tuyo.</Text>
         <CircleForm onDone={finishForm} />
       </>
     );
   }
+
+  const self = members.find((member) => member.userId === userId);
+
+  const change = (action: () => Promise<void>) =>
+    run(async () => {
+      await action();
+      await reload();
+    });
 
   const confirmRemove = (member: Member) =>
     Alert.alert(
@@ -128,6 +150,38 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
         </View>
       )}
 
+      {pendingNotice}
+
+      {requests.map((request) => (
+        <View
+          key={request.userId}
+          style={[
+            styles.request,
+            { backgroundColor: theme.colors.card, borderColor: theme.colors.accent },
+          ]}
+        >
+          <Text style={styles.name}>{request.name} quiere entrar</Text>
+          <Text style={muted}>Apruébalo solo si sabes quién es.</Text>
+          <View style={styles.requestActions}>
+            <View style={styles.requestAction}>
+              <Button
+                label="Rechazar"
+                variant="secondary"
+                disabled={busy}
+                onPress={() => change(() => rejectRequest(active.id, request.userId))}
+              />
+            </View>
+            <View style={styles.requestAction}>
+              <Button
+                label="Aprobar"
+                disabled={busy}
+                onPress={() => change(() => approveRequest(active.id, request.userId))}
+              />
+            </View>
+          </View>
+        </View>
+      ))}
+
       <Text style={[styles.count, muted]}>
         {members.length > 1
           ? `Sois ${members.length} en este círculo`
@@ -167,7 +221,10 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
                 {member.name}
                 {member.userId === userId && ', tú'}
               </Text>
-              <Text style={muted}>{memberStatus(location)}</Text>
+              <Text style={muted}>
+                {memberStatus(location)}
+                {!member.sharesExact && ', aproximada'}
+              </Text>
               {managing && member.userId !== userId && (
                 <View style={styles.remove}>
                   <Button
@@ -194,6 +251,36 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
           )
         }
       />
+
+      {self && (
+        <OptionRow
+          icon={self.sharesExact ? 'location' : 'cloud'}
+          title={self.sharesExact ? 'Te ven en el punto exacto' : 'Solo ven tu zona aproximada'}
+          description={
+            self.sharesExact
+              ? 'Toca para que este círculo solo vea una zona de un kilómetro.'
+              : 'Toca para que este círculo vuelva a ver el punto exacto.'
+          }
+          disabled={busy}
+          onPress={() => change(() => setSharesExact(active.id, userId, !self.sharesExact))}
+        />
+      )}
+
+      {managing && (
+        <OptionRow
+          icon={active.requiresApproval ? 'shield-checkmark' : 'shield-outline'}
+          title={
+            active.requiresApproval ? 'Apruebas a quien entra' : 'Entra cualquiera con el código'
+          }
+          description={
+            active.requiresApproval
+              ? 'Toca para que baste con el código.'
+              : 'Toca para tener que aprobar a cada persona.'
+          }
+          disabled={busy}
+          onPress={() => change(() => setRequiresApproval(active.id, !active.requiresApproval))}
+        />
+      )}
 
       {managing && (
         <Button
@@ -231,6 +318,9 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
 const styles = StyleSheet.create({
   circles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   count: { fontSize: 16 },
+  request: { borderRadius: 24, borderWidth: 2, padding: 16, gap: 4 },
+  requestActions: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  requestAction: { flex: 1 },
   members: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   member: { width: '48.3%', borderRadius: 24, borderWidth: 1, padding: 14 },
   memberTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

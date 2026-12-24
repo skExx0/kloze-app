@@ -1,5 +1,5 @@
 ---
-estado: abierta
+estado: cerrada
 prioridad: alta
 hito: 1
 creada: 2026-12-22
@@ -11,7 +11,9 @@ tags:
 
 El APK compila, pero no se ha ejecutado en ningún dispositivo.
 
-- [ ] Permisos: ubicación, «Permitir todo el tiempo» y batería
-- [ ] Mapa y punto de ubicación
-- [ ] Paneles arrastrables y botón atrás
-- [ ] Cambio de tema, y que se conserve al reabrir
+- [x] Permisos: ubicación, «Permitir todo el tiempo» y batería
+- [x] Mapa y punto de ubicación
+- [x] Paneles arrastrables y botón atrás
+- [x] Cambio de tema, y que se conserve al reabrir
+
+**Resultado:** probado en dos móviles con la versión 0.2.0.

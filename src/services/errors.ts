@@ -10,8 +10,15 @@ const MESSAGES: Record<string, string> = {
   over_request_rate_limit: 'Demasiados intentos. Espera unos minutos.',
   invalid_invite_code: 'No existe ningún círculo con ese código.',
   too_many_attempts: 'Demasiados códigos incorrectos. Prueba dentro de una hora.',
+  circle_full: 'Este círculo no admite a más gente.',
+  too_many_circles: 'Puedes estar en un máximo de 10 círculos.',
+  too_many_zones: 'Un círculo puede tener un máximo de 20 zonas.',
   not_owner: 'Solo quien administra el círculo puede hacer eso.',
   lock_unavailable: 'Activa antes una huella o un PIN en los ajustes del teléfono.',
+  background_needed:
+    'Este perfil necesita el permiso de ubicación «Permitir todo el tiempo». Actívalo en Permisos.',
+  low_battery: 'Con menos del 15 % de batería no se puede usar Tiempo real.',
+  not_sharing: 'Primero tienes que estar compartiendo tu ubicación en un círculo.',
   location_unavailable: 'No se pudo obtener tu ubicación. Comprueba que el GPS está activado.',
 };
 

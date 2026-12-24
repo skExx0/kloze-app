@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { useAction } from '../hooks/useAction';
 import { createCircle, joinCircle } from '../services/circles';
 import { Button } from './Button';
 import { Field } from './Field';
 
-export function CircleForm({ onDone }: { onDone: (circleId: string) => Promise<void> }) {
+export function CircleForm({ onDone }: { onDone: (circleId: string | null) => Promise<void> }) {
   const { busy, run } = useAction();
   const [joining, setJoining] = useState(true);
   const [memberName, setMemberName] = useState('');
@@ -18,7 +18,13 @@ export function CircleForm({ onDone }: { onDone: (circleId: string) => Promise<v
   };
 
   const submit = () =>
-    run(async () => onDone(await (joining ? joinCircle : createCircle)(value, memberName)));
+    run(async () => {
+      const circleId = await (joining ? joinCircle : createCircle)(value, memberName);
+      if (!circleId) {
+        Alert.alert('Solicitud enviada', 'Entrarás cuando quien administra el círculo la apruebe.');
+      }
+      await onDone(circleId);
+    });
 
   return (
     <>

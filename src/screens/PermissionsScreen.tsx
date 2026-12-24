@@ -7,9 +7,11 @@ import { Button } from '../components/Button';
 import { Text } from '../components/Text';
 import {
   getPermissionStatus,
+  NEEDS_NOTIFICATIONS,
   requestBackgroundLocation,
   requestForegroundLocation,
   requestIgnoreBatteryOptimizations,
+  requestNotifications,
   type PermissionStatus,
 } from '../services/permissions';
 import { useTheme } from '../theme/ThemeProvider';
@@ -47,6 +49,18 @@ export function PermissionsScreen({ onClose }: { onClose: () => void }) {
       request: requestBackgroundLocation,
       enabled: status?.foreground,
     },
+    ...(NEEDS_NOTIFICATIONS
+      ? [
+          {
+            title: 'Notificación',
+            description:
+              'Mientras compartes, Kloze muestra una notificación fija para que siempre sepas que te ven. No se usa para nada más.',
+            done: status?.notifications,
+            request: requestNotifications,
+            enabled: true,
+          },
+        ]
+      : []),
     ...(Platform.OS === 'android'
       ? [
           {

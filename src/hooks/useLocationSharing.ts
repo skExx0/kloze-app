@@ -1,15 +1,28 @@
 import { useEffect, useState } from 'react';
 
-import { loadPaused, pauseSharing, resumeSharing, watchAndShare } from '../services/locations';
+import { loadPaused } from '../services/sharing';
+import {
+  forgetDevice,
+  pauseSharing,
+  resumeSharing,
+  startSharing,
+  stopTracking,
+} from '../services/tracking';
 
 const RETRY_DELAY = 15_000;
 
-export function useLocationSharing(userId: string, enabled: boolean) {
+interface Options {
+  active: boolean;
+  hasLocation: boolean;
+  inCircle: boolean | null;
+}
+
+export function useLocationSharing(userId: string, { active, hasLocation, inCircle }: Options) {
   const [paused, setPaused] = useState<boolean | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!enabled || paused !== null) return;
+    if (!active || !inCircle || paused !== null) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     loadPaused(userId)
@@ -23,11 +36,16 @@ export function useLocationSharing(userId: string, enabled: boolean) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [userId, enabled, paused, attempt]);
+  }, [userId, active, inCircle, paused, attempt]);
 
   useEffect(() => {
-    if (enabled && paused === false) return watchAndShare(userId);
-  }, [userId, enabled, paused]);
+    if (active && hasLocation && inCircle && paused === false) startSharing(userId).catch(() => {});
+  }, [userId, active, hasLocation, inCircle, paused]);
+
+  useEffect(() => {
+    if (inCircle === false) forgetDevice().catch(() => {});
+    else if (paused) stopTracking().catch(() => {});
+  }, [inCircle, paused]);
 
   const togglePaused = async () => {
     if (paused === null) return;
