@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { useAction } from '../hooks/useAction';
 import { changePassword, getEmail } from '../services/auth';
+import { showDialog } from '../services/dialogs';
 import { isStrongPassword } from '../services/passwordRules';
 import { Button } from './Button';
 import { PasswordChecklist } from './PasswordChecklist';
@@ -21,7 +21,7 @@ export function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   const submit = () =>
     run(async () => {
       await changePassword(email, current, next);
-      Alert.alert('Contraseña cambiada', 'Se ha cerrado la sesión en tus otros dispositivos.');
+      showDialog('Contraseña cambiada', 'Se ha cerrado la sesión en tus otros dispositivos.');
       onDone();
     });
 

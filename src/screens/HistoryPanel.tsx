@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '../components/Button';
 import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import type { useHistory } from '../hooks/useHistory';
 import type { Member } from '../services/circles';
+import { showDialog } from '../services/dialogs';
 import { deleteHistory, setHistoryDays, startOfDay } from '../services/history';
 import type { Zone } from '../services/zones';
 import { useTheme } from '../theme/ThemeProvider';
@@ -59,7 +60,7 @@ export function HistoryPanel({ selfId, members, zones, history }: Props) {
       });
     if (days === keptDays) return;
     if (keptDays === null || days > keptDays) return apply();
-    Alert.alert(
+    showDialog(
       `Guardar ${days === 1 ? '1 día' : `${days} días`}`,
       'Lo que sea más antiguo se borrará ahora. No se puede deshacer.',
       [
@@ -70,7 +71,7 @@ export function HistoryPanel({ selfId, members, zones, history }: Props) {
   };
 
   const confirmDelete = () =>
-    Alert.alert('Borrar mi historial', 'Se borrarán todos tus recorridos. No se puede deshacer.', [
+    showDialog('Borrar mi historial', 'Se borrarán todos tus recorridos. No se puede deshacer.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Borrar',

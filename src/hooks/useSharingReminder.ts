@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect } from 'react';
-import { Alert } from 'react-native';
 
 import type { Circle } from '../services/circles';
+import { showDialog } from '../services/dialogs';
 
 const REMINDER_INTERVAL = 7 * 24 * 60 * 60_000;
 
@@ -20,7 +20,7 @@ export function useSharingReminder(
       if (stored && Date.now() - Number(stored) < REMINDER_INTERVAL) return;
       AsyncStorage.setItem(key, String(Date.now()));
       if (!stored) return;
-      Alert.alert(
+      showDialog(
         'Estás compartiendo tu ubicación',
         `Te ven en: ${circles.map(({ name }) => name).join(', ')}. ¿Sigue siendo lo que quieres?`,
         [

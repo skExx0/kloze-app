@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { DialogHost } from './src/components/DialogHost';
 import { useAppActive } from './src/hooks/useAppActive';
 import { useAppLock } from './src/hooks/useAppLock';
 import { AuthScreen } from './src/screens/AuthScreen';
@@ -43,6 +44,7 @@ function Root() {
           onToggleLock={lock.toggle}
         />
       )}
+      <DialogHost />
       {userId && lock.enabled && lock.locked && <LockScreen onUnlock={lock.tryUnlock} />}
     </View>
   );

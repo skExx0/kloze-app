@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '../components/Button';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
@@ -8,6 +8,7 @@ import { TrackingModePicker } from '../components/TrackingModePicker';
 import { useAction } from '../hooks/useAction';
 import { appIconMatches, setAppIcon } from '../services/appIcon';
 import { deleteAccount, signOut, signOutOthers } from '../services/auth';
+import { showDialog } from '../services/dialogs';
 import { isScreenHidden, setScreenHidden } from '../services/screenPrivacy';
 import { useTheme } from '../theme/ThemeProvider';
 import { themes, type ThemeName } from '../theme/themes';
@@ -32,7 +33,7 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
   const chooseTheme = (name: ThemeName) => {
     setTheme(name);
     if (appIconMatches(name)) return;
-    Alert.alert(
+    showDialog(
       'Cambiar también el icono',
       'Para cambiar el icono del teléfono, Android cierra la app. Vuelve a abrirla después.',
       [
@@ -45,14 +46,14 @@ export function SettingsPanel({ userId, lockEnabled, onToggleLock, onOpenPermiss
   const closeOthers = () =>
     run(async () => {
       await signOutOthers();
-      Alert.alert(
+      showDialog(
         'Sesiones cerradas',
         'Tus otros dispositivos dejarán de tener acceso en una hora como mucho.',
       );
     });
 
   const confirmDelete = () =>
-    Alert.alert(
+    showDialog(
       'Borrar mi cuenta',
       'Se borrarán tu cuenta, tu ubicación y tu historial. Los círculos que administras pasarán a otra persona, o se borrarán si estás a solas. No se puede deshacer.',
       [

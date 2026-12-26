@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '../components/Avatar';
 import { Button } from '../components/Button';
@@ -22,6 +22,7 @@ import {
   type Circle,
   type Member,
 } from '../services/circles';
+import { showDialog } from '../services/dialogs';
 import { useTheme } from '../theme/ThemeProvider';
 
 interface Props {
@@ -84,7 +85,7 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
     });
 
   const confirmRemove = (member: Member) =>
-    Alert.alert(
+    showDialog(
       `Expulsar a ${member.name}`,
       'Dejará de veros y el código de invitación cambiará para que no pueda volver a entrar.',
       [
@@ -102,7 +103,7 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
     );
 
   const confirmNewCode = () =>
-    Alert.alert('Cambiar el código', 'El código actual dejará de funcionar.', [
+    showDialog('Cambiar el código', 'El código actual dejará de funcionar.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Cambiar',
@@ -115,7 +116,7 @@ export function CirclePanel({ userId, circles, locations, onSelectMember }: Prop
     ]);
 
   const confirmLeave = (circle: Circle) =>
-    Alert.alert(
+    showDialog(
       circle.isOwner ? 'Borrar círculo' : 'Salir del círculo',
       circle.isOwner
         ? `«${circle.name}» se borrará para todos sus miembros. No se puede deshacer.`

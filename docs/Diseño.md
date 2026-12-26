@@ -39,6 +39,10 @@ Una K cuyo brazo superior es un punto: una persona en el mapa. El punto es rojo 
 
 Bricolage Grotesque (licencia OFL). Usar siempre `src/components/Text.tsx`, no el `Text` de React Native.
 
+## Avisos
+
+Usar `showDialog` (`services/dialogs.ts`), no `Alert` de React Native, para que sigan el tema. Las ventanas de permisos son del sistema y no se pueden cambiar.
+
 ## Mapa
 
 `src/theme/mapBase.json` es una versión simplificada del estilo Dark de OpenFreeMap, con marcadores como `@road` que cada tema sustituye por su color. Los nombres salen en español cuando existen.

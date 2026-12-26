@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
+import { showDialog } from '../services/dialogs';
 import { errorMessage } from '../services/errors';
 
 export function useAction() {
@@ -12,7 +12,7 @@ export function useAction() {
     try {
       await action();
     } catch (error) {
-      Alert.alert('Kloze', errorMessage(error));
+      showDialog('Kloze', errorMessage(error));
     } finally {
       setBusy(false);
     }

@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect } from 'react';
-import { Alert } from 'react-native';
 
 import type { Circle, Member } from '../services/circles';
+import { showDialog } from '../services/dialogs';
 
 export function useNewMembers(
   selfId: string,
@@ -19,7 +19,7 @@ export function useNewMembers(
       AsyncStorage.setItem(key, JSON.stringify(members.map(({ userId }) => userId)));
       if (known && joined.length > 0) {
         const names = joined.map(({ name }) => name).join(', ');
-        Alert.alert(
+        showDialog(
           `Novedades en «${circle.name}»`,
           `${joined.length === 1 ? 'Ha entrado' : 'Han entrado'} ${names}. Ahora puede${joined.length === 1 ? '' : 'n'} ver tu ubicación.`,
         );

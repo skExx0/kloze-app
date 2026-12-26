@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
@@ -10,6 +10,7 @@ import { PasswordField } from '../components/PasswordField';
 import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import { signIn, signUp } from '../services/auth';
+import { showDialog } from '../services/dialogs';
 import { isStrongPassword } from '../services/passwordRules';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -26,7 +27,7 @@ export function AuthScreen() {
       if (!registering) return signIn(email, password);
       const { needsConfirmation } = await signUp(email, password);
       if (needsConfirmation) {
-        Alert.alert('Revisa tu correo', 'Confirma tu cuenta con el enlace y después entra.');
+        showDialog('Revisa tu correo', 'Confirma tu cuenta con el enlace y después entra.');
         setRegistering(false);
       }
     });

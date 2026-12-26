@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '../components/Button';
 import { Text } from '../components/Text';
 import { useAction } from '../hooks/useAction';
 import type { LocationsByUser } from '../hooks/useCircleLocations';
 import type { Member } from '../services/circles';
+import { showDialog } from '../services/dialogs';
 import { deleteZone, type Zone, type ZoneActivity } from '../services/zones';
 import { useTheme } from '../theme/ThemeProvider';
 import { distanceMeters } from '../utils/geo';
@@ -53,7 +54,7 @@ export function ZonesPanel({
       .join(', ');
 
   const confirmDelete = (zone: Zone) =>
-    Alert.alert(`Borrar «${zone.name}»`, 'Se borrará para todo el círculo.', [
+    showDialog(`Borrar «${zone.name}»`, 'Se borrará para todo el círculo.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Borrar',
